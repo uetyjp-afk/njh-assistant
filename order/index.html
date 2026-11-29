@@ -327,7 +327,7 @@ function upd(){if(!FM)return;FM.groups.forEach(g=>{if(g.t==='ear'&&g.msel)['R','
  FM.groups.forEach(g=>{if(g.off)Object.keys(g.off).forEach(k=>{const o=g.off[k];document.querySelectorAll(`#g_${g.id} input[value="${k}"]`).forEach(x=>{x.disabled=o.slice(1).includes(ST[o[0]])})})});
  const sgX=FM.groups.find(g=>g.title.replace(/^[①②③] /,'')==='仕様'&&showG(g))||FM.groups.find(g=>(g.title||'').indexOf('仕様')>=0&&showG(g));let specHtml='';if(sgX){let siL='';if(sgX.t==='radio'){const itX=sgX.items.find(i=>i.k===ST[sgX.id]);if(itX)siL=itX.l}else if(sgX.t==='ear'){const ppX=e=>EA(ST[sgX.id+e]).map(v=>{const itX=sgX.items.find(i=>i.k===v);return itX?itX.l:''}).filter(Boolean).join('・');const prX=ppX('R'),plX=ppX('L');siL=(prX?'右：'+prX:'')+(prX&&plX?'　':'')+(plX?'左：'+plX:'')}if(siL)specHtml=`<div class="specbar">仕様：${siL}</div>`}
 $('warns').innerHTML=specHtml+(w.length?`<div class="warnMiss">⚠ 未入力：${w.join('、')}</div>`:'')+(mold?'<div class="warn">モールド／プレートモールド（UP）は「モールド専用注文書」と「耳型」を添付してFAXしてください。</div>':'');
- HA_OK=(w.length===0);haSync();saveHaDraft();refresh();draw()}
+ MISS=w;HA_OK=(w.length===0);haSync();saveHaDraft();refresh();draw()}
 function ymd(v){if(!v)return['','',''];const p=v.split('-');return[p[0],String(+p[1]),String(+p[2])]}
 function draw(){if(!ready||!FM)return;const W=cv.width,Hh=cv.height,ox=+$('dx').value,oy=+$('dy').value,S=S2;cx.clearRect(0,0,W,Hh);cx.drawImage(IMG,0,0);cx.fillStyle=cx.strokeStyle='#111';cx.textBaseline='middle';
  const T=(t,x,y,sz=16,al='left')=>{if(!t)return;cx.font=`${sz*S}px ${FONT}`;cx.textAlign=al;cx.fillText(t,(x+ox)*S,(y+oy)*S)};
@@ -437,6 +437,15 @@ function choosePdfKind(){
     document.body.appendChild(m);m.querySelectorAll('[data-pdf]').forEach(b=>b.onclick=()=>{const v=b.dataset.pdf;m.remove();res(v==='cancel'?null:v)});
   });
 }
+function confirmMissing(){
+  if(!MISS.length)return Promise.resolve(true);
+  return new Promise(res=>{
+    const m=document.createElement('div');m.id='missModal';m.style='position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center';
+    m.innerHTML='<div style="background:var(--card);color:var(--ink);width:100%;max-width:620px;padding:16px;border-radius:16px 16px 0 0"><h3 style="margin:0 0 10px">未入力が残っています</h3><p style="margin:0 0 12px">未入力：'+MISS.join('、')+'</p><div style="display:grid;gap:8px"><button data-miss="go" class="btn" style="background:#c62828">このまま送信する</button><button data-miss="back" class="btn s">入力に戻る</button></div></div>';
+    document.body.appendChild(m);
+    m.querySelectorAll('[data-miss]').forEach(b=>b.onclick=()=>{const v=b.dataset.miss;m.remove();res(v==='go')});
+  });
+}
 $('bPdf').onclick=async()=>{
   try{
     const kind=await choosePdfKind();if(!kind)return;
@@ -478,6 +487,7 @@ $('bPrint').onclick=()=>{
 $('bMail').onclick=async()=>{
   try{
     if(!ensureDrawn())return;
+    if(!await confirmMissing())return;
     const n=fname(),blob=pdf(),file=new File([blob],n+'.pdf',{type:'application/pdf'});
     const sub=`【ご注文】${FM.name} ${$('name').value?$('name').value+'様':''}`;
     const body=`${$('shop').value||''}${$('contact').value?'　'+$('contact').value:''}です。\n${FM.name} のご注文書を添付します。ご確認をお願いします。\n\n（PDFを添付してください）`;
@@ -498,6 +508,7 @@ $('bMail').onclick=async()=>{
 $('bSharePdf').onclick=async()=>{
   try{
     if(!ensureDrawn())return;
+    if(!await confirmMissing())return;
     const n=fname(),blob=pdf(),file=new File([blob],n+'.pdf',{type:'application/pdf'});
     const sub=`【ご注文】${FM.name} ${$('name').value?$('name').value+'様':''}`;
     const body=`${$('shop').value||''}${$('contact').value?'　'+$('contact').value:''}です。\n${FM.name} のご注文書PDFを送ります。`;
@@ -518,7 +529,7 @@ let _idb=null;
 function idbOpen(){return _idb||(_idb=new Promise((res,rej)=>{try{const r=indexedDB.open('njh_order_v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>{_idb=null;rej(r.error)}}catch(e){_idb=null;rej(e)}}))}
 async function idbPut(k,v){const d=await idbOpen();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
 async function idbDel(k){const d=await idbOpen();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
-let HA_OK=false,snapT=null;
+let HA_OK=false,snapT=null,MISS=[];
 async function snapHa(){
   if(!FM||!ready)return;
   try{
