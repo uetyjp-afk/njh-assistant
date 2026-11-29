@@ -652,6 +652,12 @@
             font-family: inherit;
         }
         .bat-item input:focus { border-color: var(--accent); outline: none; }
+        .bat-size { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+        .bat-size-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .bat-add { border: 1.5px solid var(--accent); color: var(--accent); background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 0.85rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+        .bat-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+        .bat-row select { flex: 1; min-width: 0; padding: 9px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 1rem; background: #fff; font-family: inherit; }
+        .bat-row-del { border: 1px solid #d8a7a7; color: #b3261e; background: #fff; border-radius: 8px; width: 36px; height: 42px; font-size: 1rem; cursor: pointer; flex: none; }
         .cart-search-box {
             margin: 0 0 14px;
             padding: 12px;
@@ -1111,14 +1117,25 @@ img,canvas,table{max-width:100%}
             </details>
 
             <div class="bat-box">
-                <h3 class="bat-title">🔋 空気電池（箱数を入力）</h3>
-                <p class="bat-hint">サイズごとに注文する箱数を入力してください（▲▼は5箱ずつ増減します）。</p>
-                <div style="display:flex;align-items:center;gap:8px;margin:0 0 12px"><span style="font-weight:700;color:var(--primary)">銘柄</span><select id="batBrand" style="flex:1;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:1rem;background:#fff"><option>パワーワン</option><option>レイオバック</option><option>NJHパワーワン</option><option>NJHレイオバック</option></select></div>
+                <h3 class="bat-title">🔋 空気電池（銘柄ごとに箱数を入力）</h3>
+                <p class="bat-hint">サイズごとに銘柄と箱数を入力してください（▲▼は5箱ずつ増減します）。同じサイズで銘柄を分けるときは「＋銘柄を追加」を押してください。</p>
                 <div class="bat-grid">
-                    <label class="bat-item"><span class="bat-name">312<span class="bat-color">茶</span></span><span class="bat-unit-wrap"><input type="number" id="bat312" min="0" max="999" step="5" placeholder="0" inputmode="numeric" enterkeyhint="done"><span class="bat-boxes" data-for="bat312">箱</span></span></label>
-                    <label class="bat-item"><span class="bat-name">13<span class="bat-color">橙</span></span><span class="bat-unit-wrap"><input type="number" id="bat13" min="0" max="999" step="5" placeholder="0" inputmode="numeric" enterkeyhint="done"><span class="bat-boxes" data-for="bat13">箱</span></span></label>
-                    <label class="bat-item"><span class="bat-name">675<span class="bat-color">青</span></span><span class="bat-unit-wrap"><input type="number" id="bat675" min="0" max="999" step="5" placeholder="0" inputmode="numeric" enterkeyhint="done"><span class="bat-boxes" data-for="bat675">箱</span></span></label>
-                    <label class="bat-item"><span class="bat-name">10A<span class="bat-color">黄</span></span><span class="bat-unit-wrap"><input type="number" id="bat10a" min="0" max="999" step="5" placeholder="0" inputmode="numeric" enterkeyhint="done"><span class="bat-boxes" data-for="bat10a">箱</span></span></label>
+                    <div class="bat-size" data-size="bat312">
+                        <div class="bat-size-head"><span class="bat-name">312<span class="bat-color">茶</span></span><button type="button" class="bat-add">＋銘柄を追加</button></div>
+                        <div class="bat-rows"></div>
+                    </div>
+                    <div class="bat-size" data-size="bat13">
+                        <div class="bat-size-head"><span class="bat-name">13<span class="bat-color">橙</span></span><button type="button" class="bat-add">＋銘柄を追加</button></div>
+                        <div class="bat-rows"></div>
+                    </div>
+                    <div class="bat-size" data-size="bat675">
+                        <div class="bat-size-head"><span class="bat-name">675<span class="bat-color">青</span></span><button type="button" class="bat-add">＋銘柄を追加</button></div>
+                        <div class="bat-rows"></div>
+                    </div>
+                    <div class="bat-size" data-size="bat10a">
+                        <div class="bat-size-head"><span class="bat-name">10A<span class="bat-color">黄</span></span><button type="button" class="bat-add">＋銘柄を追加</button></div>
+                        <div class="bat-rows"></div>
+                    </div>
                 </div>
             </div>
 
@@ -1534,10 +1551,11 @@ img,canvas,table{max-width:100%}
         }
         ['cContact','cTel','cFax','cOrderDate','cWishDate','cNote','cMailTo'].forEach(id=>{const x=cEl(id);if(x)x.value=''});
         if(cEl('cShop'))cEl('cShop').value=shop;
-        ['bat10','bat13','bat312','bat675','bat10a'].forEach(id=>{const x=cEl(id);if(x)x.value=''});
+        if (typeof renderBatRows === 'function') renderBatRows(null);
         try{
             localStorage.removeItem('njh_cart_v1');
             localStorage.removeItem('njh_bat_v3');
+            localStorage.removeItem('njh_bat_v4');
             localStorage.removeItem('njh_ha_draft_v1');
             localStorage.removeItem('njh_ha_drafts_v1');
             localStorage.removeItem('njh_ha_current_form_v1');
@@ -2054,42 +2072,88 @@ img,canvas,table{max-width:100%}
         { id: 'bat10a', label: '空気電池 10A（黄色）', el: 'bat10a' }
     ];
     const BAT_BRANDS = ['パワーワン', 'レイオバック', 'NJHパワーワン', 'NJHレイオバック'];
-    function getBatBrand() { const el = cEl('batBrand'); return el && BAT_BRANDS.indexOf(el.value) >= 0 ? el.value : BAT_BRANDS[0]; }
-    const BAT_KEY = 'njh_bat_v3';
-    function getBatQty(id) {
-        const el = cEl(id);
-        if (!el) return 0;
-        const n = parseInt(el.value, 10);
-        return isNaN(n) || n < 0 ? 0 : Math.min(999, n);
+    const BAT_KEY = 'njh_bat_v4';
+    const BAT_KEY_OLD = 'njh_bat_v3';
+    function batRowEl(brand, qty) {
+        const row = document.createElement('div');
+        row.className = 'bat-row';
+        const sel = document.createElement('select');
+        sel.className = 'bat-brand';
+        BAT_BRANDS.forEach(b => { const o = document.createElement('option'); o.textContent = b; sel.appendChild(o); });
+        if (BAT_BRANDS.indexOf(brand) >= 0) sel.value = brand;
+        const wrap = document.createElement('span');
+        wrap.className = 'bat-unit-wrap';
+        const inp = document.createElement('input');
+        inp.type = 'number'; inp.className = 'bat-qty'; inp.min = '0'; inp.max = '999'; inp.step = '5'; inp.placeholder = '0'; inp.inputMode = 'numeric'; inp.enterKeyHint = 'done';
+        if (qty > 0) inp.value = String(qty);
+        const unit = document.createElement('span');
+        unit.className = 'bat-boxes'; unit.textContent = '箱';
+        wrap.appendChild(inp); wrap.appendChild(unit);
+        const del = document.createElement('button');
+        del.type = 'button'; del.className = 'bat-row-del'; del.textContent = '×'; del.setAttribute('aria-label', 'この銘柄を削除');
+        row.appendChild(sel); row.appendChild(wrap); row.appendChild(del);
+        return row;
+    }
+    function batQtyOf(inp) { const n = parseInt(inp && inp.value, 10); return isNaN(n) || n < 0 ? 0 : Math.min(999, n); }
+    function readBatState() {
+        const st = {};
+        BAT_DEFS.forEach(b => {
+            const box = document.querySelector('.bat-size[data-size="' + b.el + '"]');
+            const rows = [];
+            if (box) box.querySelectorAll('.bat-row').forEach(r => {
+                const sel = r.querySelector('.bat-brand');
+                rows.push({ b: sel && BAT_BRANDS.indexOf(sel.value) >= 0 ? sel.value : BAT_BRANDS[0], q: batQtyOf(r.querySelector('.bat-qty')) });
+            });
+            st[b.el] = rows.length ? rows : [{ b: BAT_BRANDS[0], q: 0 }];
+        });
+        return st;
+    }
+    function renderBatRows(st) {
+        BAT_DEFS.forEach(b => {
+            const box = document.querySelector('.bat-size[data-size="' + b.el + '"]');
+            if (!box) return;
+            const wrap = box.querySelector('.bat-rows');
+            if (!wrap) return;
+            wrap.innerHTML = '';
+            const rows = (st && st[b.el] && st[b.el].length) ? st[b.el] : [{ b: BAT_BRANDS[0], q: 0 }];
+            rows.forEach(r => wrap.appendChild(batRowEl(r.b, r.q)));
+            box.querySelectorAll('.bat-row-del').forEach(d => { d.style.visibility = rows.length > 1 ? '' : 'hidden'; });
+        });
     }
     function getBatLines() {
-        const bb = getBatBrand();
-        return BAT_DEFS.map(b => {
-            const qty = getBatQty(b.el);
-            return qty > 0 ? { key: b.id, name: b.label + ' ' + bb + '（箱）', note: '', brand: bb, price: 0, qty, bat: true } : null;
-        }).filter(Boolean);
-    }
-    function updBatBoxes() {
-        document.querySelectorAll('.bat-boxes').forEach(sp => { sp.textContent = '箱'; });
+        const st = readBatState(), out = [], seen = {};
+        BAT_DEFS.forEach(b => {
+            (st[b.el] || []).forEach(r => {
+                if (r.q <= 0) return;
+                const k = b.id + '-' + r.b;
+                if (seen[k]) { seen[k].qty = Math.min(999, seen[k].qty + r.q); return; }
+                const line = { key: k, name: b.label + ' ' + r.b + '（箱）', note: '', brand: r.b, price: 0, qty: r.q, bat: true };
+                seen[k] = line; out.push(line);
+            });
+        });
+        return out;
     }
     function saveBat() {
-        updBatBoxes();
-        const o = {};
-        BAT_DEFS.forEach(b => { o[b.el] = getBatQty(b.el); });
-        o.brand = getBatBrand();
-        cLsSet(BAT_KEY, JSON.stringify(o));
+        cLsSet(BAT_KEY, JSON.stringify(readBatState()));
     }
     function loadBat() {
+        let st = null;
         try {
-            const o = JSON.parse(cLsGet(BAT_KEY) || '{}');
-            BAT_DEFS.forEach(b => {
-                const el = cEl(b.el);
-                if (el && o[b.el] != null) el.value = o[b.el] > 0 ? String(o[b.el]) : '';
-            });
-            const bs = cEl('batBrand');
-            if (bs && BAT_BRANDS.indexOf(o.brand) >= 0) bs.value = o.brand;
-            updBatBoxes();
-        } catch (e) {}
+            const v4 = JSON.parse(cLsGet(BAT_KEY) || 'null');
+            if (v4 && typeof v4 === 'object') {
+                st = {};
+                BAT_DEFS.forEach(b => {
+                    const rows = Array.isArray(v4[b.el]) ? v4[b.el].filter(r => r && BAT_BRANDS.indexOf(r.b) >= 0).map(r => ({ b: r.b, q: Math.max(0, Math.min(999, +r.q || 0)) })) : [];
+                    st[b.el] = rows.length ? rows : [{ b: BAT_BRANDS[0], q: 0 }];
+                });
+            } else {
+                const v3 = JSON.parse(cLsGet(BAT_KEY_OLD) || '{}');
+                const brand = BAT_BRANDS.indexOf(v3.brand) >= 0 ? v3.brand : BAT_BRANDS[0];
+                st = {};
+                BAT_DEFS.forEach(b => { st[b.el] = [{ b: brand, q: Math.max(0, Math.min(999, +v3[b.el] || 0)) }]; });
+            }
+        } catch (e) { st = null; }
+        renderBatRows(st);
     }
     function cartLines() {
         const fromCart = cart.map(c => {
@@ -2195,11 +2259,12 @@ img,canvas,table{max-width:100%}
     function recordHistory(haName) {
         const cc = cart.map(c => Object.assign({}, c));
         const bats = {};
-        BAT_DEFS.forEach(b => { const q = getBatQty(b.el); if (q > 0) bats[b.el] = q; });
+        const bst = readBatState();
+        BAT_DEFS.forEach(b => { const rows = (bst[b.el] || []).filter(r => r.q > 0); if (rows.length) bats[b.el] = rows; });
         if (!cc.length && !Object.keys(bats).length) return;
-        const h = histLoad(), sig = JSON.stringify([cc, bats, getBatBrand()]);
-        if (h[0] && JSON.stringify([h[0].cart, h[0].bats, h[0].bb]) === sig && Date.now() - h[0].ts < 300000) return;
-        h.unshift({ ts: Date.now(), cart: cc, bats, bb: getBatBrand(), ha: haName || '' });
+        const h = histLoad(), sig = JSON.stringify([cc, bats]);
+        if (h[0] && JSON.stringify([h[0].cart, h[0].bats]) === sig && Date.now() - h[0].ts < 300000) return;
+        h.unshift({ ts: Date.now(), cart: cc, bats, ha: haName || '' });
         cLsSet(HIST_KEY, JSON.stringify(h.slice(0, 10)));
         renderHist();
     }
@@ -2210,8 +2275,7 @@ img,canvas,table{max-width:100%}
         box.innerHTML = h.map((e, i) => {
             const d = new Date(e.ts), ds = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
             const names = (e.cart || []).map(c => (c.name || c.id) + '×' + c.qty);
-            const bn = Object.keys(e.bats || {}).map(k => { const b = BAT_DEFS.find(x => x.el === k); return (b ? b.label.replace('空気電池 ', '電池') : k) + '×' + e.bats[k] + '箱'; });
-            if (e.bb && bn.length) bn[0] += '（' + e.bb + '）';
+            const bn = Object.keys(e.bats || {}).map(k => { const b = BAT_DEFS.find(x => x.el === k); const lbl = b ? b.label.replace('空気電池 ', '電池') : k; const v = e.bats[k]; if (Array.isArray(v)) return v.filter(r => r && r.q > 0).map(r => lbl + ' ' + r.b + '×' + r.q + '箱').join('・'); return lbl + '×' + v + '箱' + (e.bb ? '（' + e.bb + '）' : ''); }).filter(x => x);
             const all = names.concat(bn);
             const sum = all.slice(0, 2).join('、') + (all.length > 2 ? ` ほか${all.length - 2}件` : '');
             return `<div class="hist-row"><div class="hr-main"><b>${ds}${e.ha ? '　補聴器＋パーツ' : '　パーツ'}</b><span>${cEsc(sum)}</span></div><button type="button" data-hi="${i}">もう一度</button></div>`;
@@ -2225,8 +2289,14 @@ img,canvas,table{max-width:100%}
             if (hit) hit.qty = Math.min(999, hit.qty + c.qty);
             else cart.push(Object.assign({}, c, { added: cartToday() }, c.custom ? { id: 'x' + Date.now() + Math.floor(Math.random() * 1000) } : {}));
         });
-        Object.keys(e.bats || {}).forEach(k => { const el = cEl(k); if (el) el.value = String(Math.min(999, getBatQty(k) + (+e.bats[k] || 0))); });
-        if (e.bb) { const bs = cEl('batBrand'); if (bs && BAT_BRANDS.indexOf(e.bb) >= 0) bs.value = e.bb; }
+        const bst2 = readBatState();
+        Object.keys(e.bats || {}).forEach(k => {
+            const v = e.bats[k];
+            const add = (brand, q) => { if (!bst2[k] || !bst2[k].length) bst2[k] = [{ b: BAT_BRANDS[0], q: 0 }]; const row = bst2[k].find(r => r.b === brand); if (row) row.q = Math.min(999, row.q + q); else bst2[k].push({ b: brand, q: Math.min(999, q) }); };
+            if (Array.isArray(v)) v.forEach(r => { if (r && +r.q > 0) add(BAT_BRANDS.indexOf(r.b) >= 0 ? r.b : BAT_BRANDS[0], +r.q); });
+            else if (+v > 0) add(e.bb && BAT_BRANDS.indexOf(e.bb) >= 0 ? e.bb : BAT_BRANDS[0], +v);
+        });
+        renderBatRows(bst2);
         saveCart(); saveBat(); updateCartUI();
         cToast('履歴の内容を注文リストに追加しました');
     }
@@ -2831,15 +2901,33 @@ function cFname() {
     cEl('quickCart').addEventListener('click', () => {
         openCart();
     });
-    BAT_DEFS.forEach(b => {
-        const el = cEl(b.el);
-        if (!el) return;
-        el.addEventListener('focus', () => { try { el.select(); } catch (e) {} });
-        el.addEventListener('input', () => { saveBat(); updateCartUI(); });
-        el.addEventListener('change', () => { saveBat(); updateCartUI(); });
-    });
-    const bbSel = cEl('batBrand');
-    if (bbSel) bbSel.addEventListener('change', () => { saveBat(); updateCartUI(); });
+    const batBox = document.querySelector('.bat-box');
+    if (batBox) {
+        batBox.addEventListener('input', e => { if (e.target.closest('.bat-row')) { saveBat(); updateCartUI(); } });
+        batBox.addEventListener('change', e => { if (e.target.closest('.bat-row')) { saveBat(); updateCartUI(); } });
+        batBox.addEventListener('focusin', e => { if (e.target.classList && e.target.classList.contains('bat-qty')) { try { e.target.select(); } catch (err) {} } });
+        batBox.addEventListener('click', e => {
+            const add = e.target.closest('.bat-add');
+            if (add) {
+                const st = readBatState();
+                const size = add.closest('.bat-size').dataset.size;
+                const used = (st[size] || []).map(r => r.b);
+                const next = BAT_BRANDS.find(x => used.indexOf(x) < 0) || BAT_BRANDS[0];
+                st[size] = (st[size] || []).concat([{ b: next, q: 0 }]);
+                renderBatRows(st); saveBat(); updateCartUI();
+                return;
+            }
+            const del = e.target.closest('.bat-row-del');
+            if (del) {
+                const sizeEl = del.closest('.bat-size');
+                const rows = [...sizeEl.querySelectorAll('.bat-row')];
+                const idx = rows.indexOf(del.closest('.bat-row'));
+                const st = readBatState();
+                const size = sizeEl.dataset.size;
+                if (st[size] && st[size].length > 1 && idx >= 0) { st[size].splice(idx, 1); renderBatRows(st); saveBat(); updateCartUI(); }
+            }
+        });
+    }
     function routeHash() {
         if (location.hash === '#cart') showCart();
         else {
