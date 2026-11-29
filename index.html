@@ -1113,6 +1113,7 @@ img,canvas,table{max-width:100%}
             <div class="bat-box">
                 <h3 class="bat-title">🔋 空気電池（箱数を入力）</h3>
                 <p class="bat-hint">サイズごとに注文する箱数を入力してください（▲▼は5箱ずつ増減します）。</p>
+                <div style="display:flex;align-items:center;gap:8px;margin:0 0 12px"><span style="font-weight:700;color:var(--primary)">銘柄</span><select id="batBrand" style="flex:1;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:1rem;background:#fff"><option>パワーワン</option><option>レイオバック</option><option>NJHパワーワン</option><option>NJHレイオバック</option></select></div>
                 <div class="bat-grid">
                     <label class="bat-item"><span class="bat-name">312<span class="bat-color">茶</span></span><span class="bat-unit-wrap"><input type="number" id="bat312" min="0" max="999" step="5" placeholder="0" inputmode="numeric" enterkeyhint="done"><span class="bat-boxes" data-for="bat312">箱</span></span></label>
                     <label class="bat-item"><span class="bat-name">13<span class="bat-color">橙</span></span><span class="bat-unit-wrap"><input type="number" id="bat13" min="0" max="999" step="5" placeholder="0" inputmode="numeric" enterkeyhint="done"><span class="bat-boxes" data-for="bat13">箱</span></span></label>
@@ -2052,6 +2053,8 @@ img,canvas,table{max-width:100%}
         { id: 'bat675', label: '空気電池 675（青色）', el: 'bat675' },
         { id: 'bat10a', label: '空気電池 10A（黄色）', el: 'bat10a' }
     ];
+    const BAT_BRANDS = ['パワーワン', 'レイオバック', 'NJHパワーワン', 'NJHレイオバック'];
+    function getBatBrand() { const el = cEl('batBrand'); return el && BAT_BRANDS.indexOf(el.value) >= 0 ? el.value : BAT_BRANDS[0]; }
     const BAT_KEY = 'njh_bat_v3';
     function getBatQty(id) {
         const el = cEl(id);
@@ -2060,9 +2063,10 @@ img,canvas,table{max-width:100%}
         return isNaN(n) || n < 0 ? 0 : Math.min(999, n);
     }
     function getBatLines() {
+        const bb = getBatBrand();
         return BAT_DEFS.map(b => {
             const qty = getBatQty(b.el);
-            return qty > 0 ? { key: b.id, name: b.label + '（箱）', note: '', brand: '共通', price: 0, qty, bat: true } : null;
+            return qty > 0 ? { key: b.id, name: b.label + ' ' + bb + '（箱）', note: '', brand: bb, price: 0, qty, bat: true } : null;
         }).filter(Boolean);
     }
     function updBatBoxes() {
@@ -2072,6 +2076,7 @@ img,canvas,table{max-width:100%}
         updBatBoxes();
         const o = {};
         BAT_DEFS.forEach(b => { o[b.el] = getBatQty(b.el); });
+        o.brand = getBatBrand();
         cLsSet(BAT_KEY, JSON.stringify(o));
     }
     function loadBat() {
@@ -2081,6 +2086,8 @@ img,canvas,table{max-width:100%}
                 const el = cEl(b.el);
                 if (el && o[b.el] != null) el.value = o[b.el] > 0 ? String(o[b.el]) : '';
             });
+            const bs = cEl('batBrand');
+            if (bs && BAT_BRANDS.indexOf(o.brand) >= 0) bs.value = o.brand;
             updBatBoxes();
         } catch (e) {}
     }
@@ -2190,9 +2197,9 @@ img,canvas,table{max-width:100%}
         const bats = {};
         BAT_DEFS.forEach(b => { const q = getBatQty(b.el); if (q > 0) bats[b.el] = q; });
         if (!cc.length && !Object.keys(bats).length) return;
-        const h = histLoad(), sig = JSON.stringify([cc, bats]);
-        if (h[0] && JSON.stringify([h[0].cart, h[0].bats]) === sig && Date.now() - h[0].ts < 300000) return;
-        h.unshift({ ts: Date.now(), cart: cc, bats, ha: haName || '' });
+        const h = histLoad(), sig = JSON.stringify([cc, bats, getBatBrand()]);
+        if (h[0] && JSON.stringify([h[0].cart, h[0].bats, h[0].bb]) === sig && Date.now() - h[0].ts < 300000) return;
+        h.unshift({ ts: Date.now(), cart: cc, bats, bb: getBatBrand(), ha: haName || '' });
         cLsSet(HIST_KEY, JSON.stringify(h.slice(0, 10)));
         renderHist();
     }
@@ -2204,6 +2211,7 @@ img,canvas,table{max-width:100%}
             const d = new Date(e.ts), ds = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
             const names = (e.cart || []).map(c => (c.name || c.id) + '×' + c.qty);
             const bn = Object.keys(e.bats || {}).map(k => { const b = BAT_DEFS.find(x => x.el === k); return (b ? b.label.replace('空気電池 ', '電池') : k) + '×' + e.bats[k] + '箱'; });
+            if (e.bb && bn.length) bn[0] += '（' + e.bb + '）';
             const all = names.concat(bn);
             const sum = all.slice(0, 2).join('、') + (all.length > 2 ? ` ほか${all.length - 2}件` : '');
             return `<div class="hist-row"><div class="hr-main"><b>${ds}${e.ha ? '　補聴器＋パーツ' : '　パーツ'}</b><span>${cEsc(sum)}</span></div><button type="button" data-hi="${i}">もう一度</button></div>`;
@@ -2218,6 +2226,7 @@ img,canvas,table{max-width:100%}
             else cart.push(Object.assign({}, c, { added: cartToday() }, c.custom ? { id: 'x' + Date.now() + Math.floor(Math.random() * 1000) } : {}));
         });
         Object.keys(e.bats || {}).forEach(k => { const el = cEl(k); if (el) el.value = String(Math.min(999, getBatQty(k) + (+e.bats[k] || 0))); });
+        if (e.bb) { const bs = cEl('batBrand'); if (bs && BAT_BRANDS.indexOf(e.bb) >= 0) bs.value = e.bb; }
         saveCart(); saveBat(); updateCartUI();
         cToast('履歴の内容を注文リストに追加しました');
     }
@@ -2829,6 +2838,8 @@ function cFname() {
         el.addEventListener('input', () => { saveBat(); updateCartUI(); });
         el.addEventListener('change', () => { saveBat(); updateCartUI(); });
     });
+    const bbSel = cEl('batBrand');
+    if (bbSel) bbSel.addEventListener('change', () => { saveBat(); updateCartUI(); });
     function routeHash() {
         if (location.hash === '#cart') showCart();
         else {
