@@ -52,7 +52,7 @@ input[type=text],input[type=tel],input[type=email],input[type=date],input[type=n
 #toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
 [hidden]{display:none!important}
-@media print{@page{size:A4;margin:0}body{background:#fff}header,#form,.bar,.note,.warn,#toast,#selSum{display:none!important}main{padding:0;max-width:none}.wrap{display:block}.pv{position:static}.pv canvas{border:0;width:210mm;height:297mm}}
+@media print{@page{size:A4;margin:0}body{background:#fff}header,#form,.bar,.note,.warn,#toast,#selSum,#toTop{display:none!important}main{padding:0;max-width:none}.wrap{display:block}.pv{position:static}.pv canvas{border:0;width:210mm;height:297mm}}
 .hnav{display:flex;gap:6px;flex-shrink:0}.hnav a{color:#fff;text-decoration:none;font-size:12px;line-height:1.2;padding:6px 9px;border-radius:14px;background:rgba(255,255,255,.2);white-space:nowrap}@media print{.hnav{display:none}}
 #cfModal[hidden]{display:none!important}#cfImgs img{width:100%;border:1px solid #ddd;border-radius:6px;display:block}#cfImgs figcaption{font-size:12px;color:#666;margin-bottom:3px}#cfImgs figure{margin:0}#msModal[hidden]{display:none!important}#msModal button{padding:15px 10px;font-size:16px;font-weight:700;border:none;border-radius:12px;color:#fff;cursor:pointer}#cfManual{display:block;width:calc(100% - 32px);margin:0 16px 4px;padding:10px;border:none;background:none;font-size:13px;color:#2b6cb0;text-decoration:underline;cursor:pointer}
 /* 2026/11 mobile fit */
@@ -89,7 +89,7 @@ header h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #bBoth:disabled{display:none}
   #bothHint{grid-column:1/-1;margin:0}
   #bothHint:empty{display:none}
-  main{padding-bottom:240px}
+  main{padding-bottom:330px}
 }
 </style></head><body>
 <header><button class="back" id="back" hidden>‹ 戻る</button><h1 id="ttl">NJH 補聴器 ご注文書 作成</h1><nav class="hnav"><button type="button" id="topNew" style="border:0;color:#fff;background:#7c3aed;border-radius:14px;padding:6px 9px;font-size:12px;white-space:nowrap">＋ 新規注文</button><a href="../index.html" style="background:#ff7a00;color:#fff;font-weight:700;padding:7px 14px;border-radius:999px;text-decoration:none;display:inline-block;font-size:14px;white-space:nowrap">🏠 ホームに戻る</a><a href="../index.html#cart" id="navParts">🔩 パーツ注文</a><a href="../index.html#repair">🔧 修理可否</a></nav></header>
@@ -118,7 +118,7 @@ header h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 <label class="f">縦 <span id="dyv">0</span></label><input type="range" id="dy" min="-8" max="8" step="0.5" value="0"></details></fieldset>
 </div>
 <div class="pv">
-<div class="bar"><button class="btn" id="bPrint">印刷 / FAX</button><button class="btn" id="bMail">メールで送る</button><button class="btn" id="bSharePdf" style="background:#06c755">PDFを送る（LINEなど）</button><button class="btn s" id="bPdf">PDF保存</button><button class="btn s" id="bXlsx" style="background:#217346;color:#fff" hidden>Excelで出力（イヤモールド）</button><button class="btn s" id="bPng">画像保存</button><button class="btn s" id="bClr">入力をクリア</button><button class="btn" id="bNew" style="background:#7c3aed">新規で注文</button><button class="btn" id="bBoth" disabled style="background:#2b6cb0;width:100%;margin-top:8px">補聴器と備品の注文を送る（PDFまとめて）</button><p id="bothHint" style="width:100%;margin:6px 0 0;font-size:12px;color:#b45309;line-height:1.5"></p></div>
+<div class="bar"><button class="btn" id="bPrint">印刷 / FAX</button><button class="btn" id="bMail">メールで送る</button><button class="btn" id="bSharePdf" style="background:#06c755">PDFを送る（LINEなど）</button><button class="btn s" id="bPdf">PDF保存</button><button class="btn s" id="bXlsx" style="background:#217346;color:#fff" hidden>Excelで出力（イヤモールド）</button><button class="btn s" id="bPng">画像保存</button><button class="btn s" id="bClr">入力をクリア</button><button class="btn s" id="bHist">📋 注文履歴</button><button class="btn s" id="bForms" style="background:#e8f3ee;border-color:#0e6b47;color:#0a4630;font-weight:700">📄 他の様式を開く</button><button class="btn" id="bNew" style="background:#7c3aed">新規で注文</button><button class="btn" id="bBoth" disabled style="background:#2b6cb0;width:100%;margin-top:8px">補聴器と備品の注文を送る（PDFまとめて）</button><p id="bothHint" style="width:100%;margin:6px 0 0;font-size:12px;color:#b45309;line-height:1.5"></p></div>
 <div id="warns"></div>
 <canvas id="cv" aria-label="ご注文書プレビュー"></canvas>
 <div id="selSum" hidden></div>
@@ -258,12 +258,51 @@ function syncAu(){
   const avg=document.getElementById('auAvg');
   if(avg){const parts=[];['R','L'].forEach(e=>{const au=ST.au&&ST.au[e];if(!au)return;const vs=[500,1000,2000,4000].map(f=>au[f]);const done=vs.filter(v=>v!=null&&String(v).trim()!=='').length;if(done===4){const a=vs.reduce((s,v)=>s+(+v),0)/4;parts.push((e==='R'?'右':'左')+' 平均 '+(Math.round(a*10)/10)+' dB')}else if(done>0)parts.push((e==='R'?'右':'左')+' 入力中 '+done+'/4')});avg.textContent=parts.length?('四分法平均（500・1k・2k・4k）: '+parts.join('　／　')):''}
 }
+function sigOfDr(dr){if(!dr)return '';return JSON.stringify({s:dr.ST,f:dr.fields,g:dr.gender||'',x:dr.dx,y:dr.dy})}
+function sentOrders(){try{const a=JSON.parse(ls.get('njh_ha_orders_v1')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+/* 送信が実際に行われたタイミングで呼ぶ：下書きに送信済みの印を付け、履歴に残す */
+function markSent(){
+  if(!FM)return;
+  try{
+    saveHaDraft();
+    const dr=loadHaDraft(FM.id);if(!dr)return;
+    const sig=sigOfDr(dr);if(!sig)return;
+    dr.sentAt=Date.now();dr.sentSig=sig;
+    let m={};try{m=JSON.parse(ls.get('njh_ha_drafts_v1')||'{}')||{}}catch(e){}
+    m[FM.id]=dr;ls.set('njh_ha_drafts_v1',JSON.stringify(m));
+    try{const cur=JSON.parse(ls.get('njh_ha_draft_v1')||'null');if(cur&&cur.formId===FM.id)ls.set('njh_ha_draft_v1',JSON.stringify(dr))}catch(e){}
+    let a=sentOrders();a=a.filter(x=>!(x.formId===FM.id&&x.sentSig===sig));
+    a.unshift({sentAt:dr.sentAt,formId:FM.id,formName:FM.name,date:(dr.fields&&dr.fields.orderDate)||'',cust:(dr.fields&&dr.fields.name)||'',sentSig:sig,data:dr});
+    ls.set('njh_ha_orders_v1',JSON.stringify(a.slice(0,30)));
+    try{ /* トップページの注文履歴（直近10件）にも残す */
+      let h=[];try{h=JSON.parse(ls.get('njh_hist_v1')||'[]')||[]}catch(e){}
+      let cart=[];try{cart=JSON.parse(ls.get('njh_cart_v1')||'[]')||[]}catch(e){}
+      let bats={};try{bats=JSON.parse(ls.get('njh_bat_v3')||'{}')||{}}catch(e){}
+      const sig2=JSON.stringify([cart,bats,FM.id]);
+      if(!(h[0]&&h[0].haSig===sig2&&Date.now()-h[0].ts<300000)){h.unshift({ts:Date.now(),cart:cart,bats:bats,ha:FM.name,haSig:sig2});ls.set('njh_hist_v1',JSON.stringify(h.slice(0,10)))}
+    }catch(e){}
+  }catch(e){console.error(e)}
+}
+function showSentNote(formName){
+  try{
+    const old=document.getElementById('sentNote');if(old)old.remove();
+    const d=document.createElement('div');d.id='sentNote';
+    d.style.cssText='background:#e8f3ee;border:1.5px solid #0e6b47;color:#0a4630;border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:8px';
+    const s=document.createElement('span');s.textContent='前回の注文（'+formName+'）は送信済みのため、新規で開きました。送信した内容は「📋 注文履歴」から開けます。';
+    const b=document.createElement('button');b.type='button';b.textContent='閉じる';b.className='btn s';b.onclick=()=>d.remove();
+    d.appendChild(s);d.appendChild(b);
+    const pv=document.querySelector('.pv');if(pv)pv.insertBefore(d,pv.firstChild);
+    toast('前回の注文は送信済みのため、新規で開きました');
+  }catch(e){}
+}
 function saveHaDraft(){
   if(!FM)return;
   try{
     const fields={};
     ['orderDate','wishDate','kana','name','age','note'].forEach(k=>fields[k]=$(k).value);
     const dr={formId:FM.id, formName:FM.name, ST, fields, gender:ST.gender||'', dx:$('dx').value, dy:$('dy').value, savedAt:Date.now()};
+    // 送信済みの印は、内容が変わらない間だけ引き継ぐ（編集したら新しい注文として扱う）
+    try{const m0=JSON.parse(ls.get('njh_ha_drafts_v1')||'{}')||{};const old0=m0[FM.id];if(old0&&old0.sentSig&&old0.sentSig===sigOfDr(dr)){dr.sentAt=old0.sentAt;dr.sentSig=old0.sentSig}}catch(e){}
     // 様式ごとの下書き（別の様式を開いても、前の入力が消えないように）
     if(dr.fields.name||dr.fields.kana||dr.fields.age||dr.fields.note||Object.keys(ST).some(k=>{const v=ST[k];return Array.isArray(v)?v.length:!!v})){
       let m={};try{m=JSON.parse(ls.get('njh_ha_drafts_v1')||'{}')||{}}catch(e){}
@@ -296,6 +335,17 @@ function openForm(f){
   // 下書き復元
   const newOrder=sessionStorage.getItem('njh_new_order_v1')==='1';
   if(newOrder){try{sessionStorage.removeItem('njh_new_order_v1')}catch(e){}}
+  // 送信済みの下書きが残っていたら、履歴に残したまま新規で開く
+  let sentNotice=false;
+  try{
+    const sd=loadHaDraft(f.id);
+    if(sd&&sd.sentAt&&sd.sentSig&&sd.sentSig===sigOfDr(sd)){
+      let m={};try{m=JSON.parse(ls.get('njh_ha_drafts_v1')||'{}')||{}}catch(e){}
+      if(m[f.id]){delete m[f.id];ls.set('njh_ha_drafts_v1',JSON.stringify(m))}
+      try{const cur=JSON.parse(ls.get('njh_ha_draft_v1')||'null');if(cur&&cur.formId===f.id)ls.set('njh_ha_draft_v1','')}catch(e){}
+      sentNotice=true;
+    }
+  }catch(e){}
   const usePre=PRE&&!PRE.done[f.id];const draft=(newOrder||usePre)?null:loadHaDraft(f.id);
   if(draft){
     ST=draft.ST||{};
@@ -308,7 +358,7 @@ function openForm(f){
   if(PRE.au&&f.audio){const mp=s=>{const o={};Object.keys(f.audio.x).forEach(fr=>{const v=s?s[fr]:'';if(v!==''&&v!=null)o[fr]=v});return o};ST.au={R:mp(PRE.au.ac&&PRE.au.ac.R),L:mp(PRE.au.ac&&PRE.au.ac.L)};ST.auBC={R:mp(PRE.au.bc&&PRE.au.bc.R),L:mp(PRE.au.bc&&PRE.au.bc.L)}}if(PRE.sex){ST.gender=PRE.sex;document.querySelectorAll('#gender input').forEach(i=>{i.checked=i.value===PRE.sex;i.dataset.on=i.checked?'1':''})}}
   FM.groups.forEach(g=>{if(g.auto&&showG(g)){ST[g.id+'R']=ST[g.id+'R']||g.auto;ST[g.id+'L']=ST[g.id+'L']||g.auto}});
   $('fax').closest('div').style.display=f.mold?'none':'';$('age').closest('.row').style.display=f.mold?'none':'';buildAu();
-  ready=false;cv.width=f.size[0];cv.height=f.size[1];IMG=new Image();IMG.onload=()=>{ready=true;refresh();upd();saveHaDraft()};IMG.src=BGMAP[f.id];$('v3').hidden=false;window.scrollTo(0,0)
+  ready=false;cv.width=f.size[0];cv.height=f.size[1];IMG=new Image();IMG.onload=()=>{ready=true;refresh();upd();saveHaDraft()};IMG.src=BGMAP[f.id];$('v3').hidden=false;window.scrollTo(0,0);if(sentNotice&&!newOrder&&!usePre)showSentNote(f.name)
 }
 TXT.forEach(k=>$(k).addEventListener('input',()=>{if(KEEP.includes(k))ls.set('njh_'+k,$(k).value);saveHaDraft();upd()}));
 /* ---------- draw ---------- */
@@ -489,7 +539,9 @@ $('bPng').onclick=()=>{
   }catch(e){console.error(e);toast('画像の保存に失敗しました：'+((e&&e.message)||e))}
 };
 $('bPrint').onclick=()=>{
-  try{if(!ensureDrawn())return;window.print()}catch(e){}
+  if(!ensureDrawn())return;
+  try{window.print()}catch(e){}
+  markSent();
   toast('印刷画面が開かない場合は「PDF保存」からお使いください')
 };
 $('bMail').onclick=async()=>{
@@ -502,10 +554,12 @@ $('bMail').onclick=async()=>{
     try{
       if(navigator.canShare&&navigator.canShare({files:[file]})){
         await navigator.share({files:[file],title:sub,text:body});
+        markSent();
         return
       }
     }catch(e){if(e&&e.name==='AbortError')return}
     dl(blob,n+'.pdf');
+    markSent();
     toast('PDFを保存しました。メールソフトを開きます');
     setTimeout(()=>{
       openMailto($('mailTo').value,sub,body);
@@ -524,10 +578,12 @@ $('bSharePdf').onclick=async()=>{
       if(navigator.canShare&&navigator.canShare({files:[file]})){
         toast('共有先を選んでください（LINE・メールなど）');
         await navigator.share({files:[file],title:sub,text:body});
+        markSent();
         return;
       }
     }catch(e){if(e&&e.name==='AbortError')return}
     dl(blob,n+'.pdf');
+    markSent();
     toast('PDFを保存しました。LINEやメールに添付して送ってください');
   }catch(e){console.error(e);toast('PDFの作成に失敗しました：'+((e&&e.message)||e))}
 };
@@ -675,19 +731,19 @@ $('bBoth').onclick=async()=>{
     const items=[{cap:'① 補聴器注文書',src:pages[0]},{cap:'② パーツ・備品注文書',src:pages[1]}];
     const okSend=await confirmSend('この内容で送りますか？',($('shop').value||'貴店名未入力')+'　／　2ページPDF（補聴器＋パーツ・備品 '+lines.length+'品目）',items);
     if(!okSend)return;
-    if(okSend==='print'){printPreviewItems(items);return}
+    if(okSend==='print'){printPreviewItems(items);markSent();return}
     const sub=`【ご注文】補聴器${lines.length?'＋備品':''} ${FM.name}`;
     const body=`${$('shop').value||''}です。補聴器注文書と備品注文書を2ページPDFで送ります。`;
-    if(okSend==='manual'){if(await manualSend(files,sub,body,$('mailTo').value))recordHistoryRaw();return}
+    if(okSend==='manual'){if(await manualSend(files,sub,body,$('mailTo').value)){recordHistoryRaw();markSent()}return}
     try{
       if(navigator.canShare&&navigator.canShare({files})){
         toast('共有先を選んでください（2ページPDF）');
         await navigator.share({files,title:sub,text:body});
-        recordHistoryRaw();
+        recordHistoryRaw();markSent();
         return;
       }
     }catch(e){if(e&&e.name==='AbortError')return}
-    if(await manualSend(files,sub,body,$('mailTo').value))recordHistoryRaw();
+    if(await manualSend(files,sub,body,$('mailTo').value)){recordHistoryRaw();markSent()}
   }catch(e){console.error(e);toast('まとめ送信に失敗しました：'+((e&&e.message)||e))}
 };
 // パーツ注文へ行く前に下書き保存
@@ -712,6 +768,27 @@ function startNewOrder(){
 }
 $('bNew').onclick=startNewOrder;
 $('topNew').onclick=startNewOrder;
+$('bForms').onclick=()=>{if(!FM)return;saveHaDraft();location.hash='brand-'+FM.brand.toLowerCase()};
+$('bHist').onclick=()=>{
+  const a=sentOrders();
+  const escH=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const old=document.getElementById('histModal');if(old)old.remove();
+  const ov=document.createElement('div');ov.id='histModal';ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;display:flex;align-items:center;justify-content:center;padding:14px';
+  const dt=v=>{const d=new Date(v);return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+  const body=a.length?a.map((r,i)=>'<div style="display:flex;gap:8px;align-items:center;border-top:1px solid #e3e9ee;padding:8px 0"><div style="flex:1"><b>'+escH(r.date?String(r.date).replace(/-/g,'/'):'')+'</b> '+escH(r.formName||'')+'<br><small>送信：'+escH(dt(r.sentAt))+(r.cust?'／'+escH(r.cust)+' 様':'')+'</small></div><button type="button" data-open="'+i+'" style="padding:8px 12px;border-radius:8px;border:1px solid #1d4e89;background:#1d4e89;color:#fff">開く</button></div>').join(''):'<p>送信済みの注文はまだありません。印刷／メールで送る／PDFを送る を実行すると、ここに残ります。</p>';
+  ov.innerHTML='<div style="background:#fff;border-radius:14px;padding:16px;width:100%;max-width:520px;max-height:85vh;overflow:auto"><b style="font-size:16px">📋 注文履歴（送信済み）</b><p style="font-size:12px;color:#555;margin:6px 0">送信済みの補聴器注文書の一覧です。「開く」で内容を表示できます（そのまま編集すると、新しい注文として下書き保存されます）。</p>'+body+'<button type="button" id="histClose" style="width:100%;margin-top:10px;padding:10px;border-radius:8px;border:1px solid #bbb;background:#fff">閉じる</button></div>';
+  document.body.appendChild(ov);
+  ov.querySelector('#histClose').onclick=()=>ov.remove();
+  ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()});
+  ov.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{
+    const r=a[+b.dataset.open];if(!r||!r.data)return;
+    const dr=JSON.parse(JSON.stringify(r.data));delete dr.sentAt;delete dr.sentSig;
+    let m={};try{m=JSON.parse(ls.get('njh_ha_drafts_v1')||'{}')||{}}catch(e){}
+    m[r.formId]=dr;ls.set('njh_ha_drafts_v1',JSON.stringify(m));ls.set('njh_ha_draft_v1',JSON.stringify(dr));
+    ov.remove();
+    if(FM&&FM.id===r.formId)openForm(FM);else location.hash='form-'+r.formId;
+  });
+};
 if($('bDb'))$('bDb').onclick=()=>{const qp=new URLSearchParams(location.search);const cid=qp.get('cid');
 if(!cid){alert('顧客管理の顧客画面から開いた注文書だけ、履歴に保存できます。');return}
 saveHaDraft();const dr=loadHaDraft(FM.id);if(!dr){alert('保存する内容がありません。');return}
@@ -872,8 +949,8 @@ document.addEventListener('click',()=>setTimeout(xlsxBtnUpd,0),true);
 {const b=document.getElementById('bXlsx');if(b)b.onclick=()=>{if(FM&&FM.id==='ear_mold')makeMoldXlsx()};xlsxBtnUpd()}
 
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-</script><button id="toTop" type="button" aria-label="一番上に戻る" style="display:none;position:fixed;right:14px;bottom:96px;z-index:90;width:56px;height:56px;border-radius:50%;background:#0a4630;color:#fff;border:2px solid #fff;font-size:25px;font-weight:700;box-shadow:0 6px 16px rgba(0,0,0,.35);cursor:pointer;padding:0">↑</button>
+</script><button id="toTop" type="button" aria-label="一番上に戻る" style="display:none;position:fixed;right:14px;bottom:96px;z-index:90;width:50px;height:50px;border-radius:50%;background:#0a4630;color:#fff;border:2px solid #fff;font-size:22px;font-weight:700;box-shadow:0 6px 16px rgba(0,0,0,.35);cursor:pointer;padding:0">↑</button>
 <script>
-(function(){var b=document.getElementById('toTop');if(!b)return;function upd(){b.style.display=window.scrollY>500?'block':'none'}window.addEventListener('scroll',upd,{passive:true});b.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});upd()})();
+(function(){var b=document.getElementById('toTop');if(!b)return;function place(){try{var bar=document.querySelector('.bar');var fixed=false,h=0;if(bar){fixed=getComputedStyle(bar).position==='fixed';h=bar.offsetHeight}b.style.bottom=(fixed&&h>0)?(h+12)+'px':(window.innerWidth<=600?'24px':'96px')}catch(e){}}function upd(){b.style.display=window.scrollY>500?'block':'none';place()}window.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);var bar=document.querySelector('.bar');if(bar&&window.MutationObserver){try{new MutationObserver(place).observe(bar,{attributes:true,childList:true,subtree:true})}catch(e){}}b.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});upd()})();
 </script>
 </body></html>
