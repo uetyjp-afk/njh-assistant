@@ -1108,6 +1108,7 @@ img,canvas,table{max-width:100%}
             <div id="cartList"></div>
             <div class="cart-sum" id="cartSum"></div>
             <p class="cart-sum-note" id="cartSumNote"></p>
+            <button type="button" id="cartCopyList" style="display:none;margin:10px auto 2px;padding:9px 18px;border:1.5px solid #9db8a6;color:#0a4630;background:#fff;border-radius:9px;font-weight:700;cursor:pointer">📋 リストをコピー</button>
             <button type="button" id="cartClearAll" style="display:none;margin:10px auto 2px;padding:9px 18px;border:1.5px solid #d8a7a7;color:#b3261e;background:#fff;border-radius:9px;font-weight:700;cursor:pointer">🗑 注文リストを全てクリア</button>
             <details class="cart-custom">
                 <summary>＋ カタログにない品を手入力で追加</summary>
@@ -2454,6 +2455,7 @@ img,canvas,table{max-width:100%}
         const T = cartTotals(L);
         cEl('cartSum').innerHTML = `<span>${T.kinds}品目 ／ 合計 ${T.count}点</span><b>上代合計 ${cYen(T.sum)}</b>`;
         const cbA = cEl('cartClearAll'); if (cbA) cbA.style.display = L.length ? '' : 'none';
+        const cpB = cEl('cartCopyList'); if (cpB) cpB.style.display = L.length ? '' : 'none';
         cEl('cartSumNote').textContent = T.unpriced
             ? `※価格が未設定の${T.unpriced}品目は合計に含まれません（カタログでご確認ください）`
             : '※表示価格の合算です（非課税品は非課税価格）。実際の請求額は納品書をご確認ください';
@@ -2479,6 +2481,19 @@ img,canvas,table{max-width:100%}
         cart = [];
         saveCart();
         updateCartUI();
+    });
+
+    const cclBtn = cEl('cartCopyList');
+    if (cclBtn) cclBtn.addEventListener('click', async () => {
+        if (!cartLines().length) return;
+        const text = cartListText();
+        try { await navigator.clipboard.writeText(text); cToast('リストをコピーしました'); }
+        catch (e) {
+            const ta = document.createElement('textarea');
+            ta.value = text; document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); cToast('リストをコピーしました'); } catch (er) { cToast('コピーできませんでした'); }
+            ta.remove();
+        }
     });
 
     cEl('favList').addEventListener('click', e => {
@@ -2533,6 +2548,12 @@ img,canvas,table{max-width:100%}
     const branchName = () => { const f = FAX_LIST.find(b => b[1] === cEl('cFaxTo').value); return f ? f[0] : ''; };
 
     /* ---- テキスト（メール本文／LINE／コピー用） ---- */
+    function cartListText() {
+        const L = cartLines(), T = cartTotals(L);
+        const out = L.map(l => `${l.name} ×${l.qty}` + (l.price > 0 ? ` ${cYen(l.price * l.qty)}` : ''));
+        out.push(`上代合計 ${cYen(T.sum)}` + (T.unpriced ? `（価格要確認${T.unpriced}品目を除く）` : ''));
+        return out.join('\n');
+    }
     function orderText() {
         const L = cartLines(), T = cartTotals(L);
         const shop = cEl('cShop').value.trim(), contact = cEl('cContact').value.trim();
