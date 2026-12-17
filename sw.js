@@ -1,5 +1,5 @@
 // Service Worker for NJHチャットボット注文書
-const CACHE_NAME = 'njh-assist-v78';
+const CACHE_NAME = 'njh-assist-v79';
 const ASSETS = [
   './',
   './index.html',
