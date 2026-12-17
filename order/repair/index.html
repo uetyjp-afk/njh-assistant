@@ -46,7 +46,7 @@ a.back{color:#fff;font-size:12px;opacity:.9;text-decoration:none}
 <body>
 <header>
 <h1>修理・紛失の依頼書</h1>
-<p>補聴器を選ぶと 店名・氏名・シリアル・購入日 が自動で入ります。<a class="back" href="../../index.html" style="background:#ff7a00;color:#fff;font-weight:700;padding:7px 14px;border-radius:999px;text-decoration:none;display:inline-block;font-size:14px;white-space:nowrap">🏠 ホームに戻る</a></p>
+<p>修理依頼書は2026年11月版（2611）です。補聴器を選ぶと 店名・氏名・シリアル・購入日 が自動で入ります。<a class="back" href="./repair2611.pdf" target="_blank" rel="noopener" style="color:#fff;text-decoration:underline">白紙PDFを見る</a> <a class="back" href="../../index.html" style="background:#ff7a00;color:#fff;font-weight:700;padding:7px 14px;border-radius:999px;text-decoration:none;display:inline-block;font-size:14px;white-space:nowrap">🏠 ホームに戻る</a></p>
 </header>
 <main>
 <nav>
@@ -59,7 +59,7 @@ a.back{color:#fff;font-size:12px;opacity:.9;text-decoration:none}
 <h2>プレビュー</h2>
 <canvas id="cv" width="1654" height="2339"></canvas>
 <div class="btns">
-<button type="button" class="b-pdf" id="dl">PDFで保存</button>
+<button type="button" class="b-pdf" id="dl">PDFで保存</button><button type="button" id="sh" style="background:#06c755;color:#fff">PDFを送る（LINEなど）</button>
 <button type="button" class="b-print" id="pr">印刷</button><button type="button" id="clr" style="background:#eee">入力をクリア</button>
 </div>
 <p class="note" id="dlNote"></p>
@@ -211,6 +211,7 @@ async function build(){const f=FORMS[V.form];const{PDFDocument}=PDFLib;const doc
  if(V.form==='repair')await add(await jpegBlobOf(f.bg1));
  await add(await new Promise(r=>cv.toBlob(r,'image/jpeg',0.92)));
  return new Blob([await doc.save()],{type:'application/pdf'})}
+$('#sh').onclick=async()=>{try{const b=await build();const fname=FORMS[V.form].file+'_'+(V.common.cust||'依頼書')+'.pdf';const file=new File([b],fname,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:fname});try{autoDbSaveR()}catch(e){}}else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fname;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);alert('この端末では共有が使えないため、PDFを保存しました。保存したPDFをメールやLINEに添付してください。')}}catch(e){if(e&&e.name!=='AbortError')alert('PDFを作成できませんでした')}};
 $('#dl').onclick=async()=>{try{const b=await build();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=FORMS[V.form].file+'_'+(V.common.cust||'依頼書')+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){alert('PDFを作成できませんでした')}};
 function dbSaveReq(){if(!CID){alert('顧客管理の顧客画面から開くと、履歴に保存できます。');return false}
 let db=null;try{db=JSON.parse(localStorage.getItem('njhc')||'null')}catch(e){}
