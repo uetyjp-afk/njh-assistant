@@ -726,6 +726,14 @@
             background: #fff; color: var(--primary); border-radius: 13px; font-size: 0.9rem;
         }
         body.has-cart-bar { padding-bottom: 96px; }
+        .cart-bar { display: flex; gap: 8px; align-items: stretch; justify-content: center; }
+        .cart-bar #cartOpen { flex: 1; margin: 0; }
+        .cart-bar .cb-min { flex: none; width: auto; padding: 13px 14px; background: #fff; color: var(--primary); border: 1.5px solid var(--border); box-shadow: none; font-size: 0.9rem; }
+        .cart-bar #cartMini { display: none; }
+        .cart-bar.min { left: auto; background: transparent; border-top: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0 14px calc(14px + env(safe-area-inset-bottom, 0px)); justify-content: flex-end; }
+        .cart-bar.min #cartOpen, .cart-bar.min .cb-min { display: none; }
+        .cart-bar.min #cartMini { display: flex; width: auto; padding: 11px 16px; border-radius: 999px; }
+        body.has-cart-bar.cart-bar-min { padding-bottom: 76px; }
         .cart-modal {
             position: fixed; inset: 0; z-index: 100;
             background: rgba(15,23,42,0.55);
@@ -1090,6 +1098,8 @@ img,canvas,table{max-width:100%}
         <span>🛒 パーツ注文リスト <span class="cb-badge" id="cartCount">0</span></span>
         <span><span id="cartBarSum"></span> ▶ 注文書を作る</span>
     </button>
+    <button type="button" id="cartMin" class="cb-min" aria-label="注文リストのバーを畳む" title="畳む">▼ 畳む</button>
+    <button type="button" id="cartMini" aria-label="注文リストのバーを開く"><span>🛒 パーツ <span class="cb-badge" id="cartMiniCount">0</span>点 ▲</span></button>
 </div>
 <div id="cartModal" class="cart-modal hidden" role="dialog" aria-modal="true" aria-label="パーツ注文リスト">
     <div class="cart-panel">
@@ -2485,6 +2495,8 @@ img,canvas,table{max-width:100%}
         h.style.color = ok ? '#2f855a' : '#b45309';
     }
 
+    var cartBarMin = false;
+    try { cartBarMin = localStorage.getItem('njh_cartbar_min') === '1'; } catch (e) {}
     function updateCartUI() {
         document.querySelectorAll('#partsResult .add-btn').forEach(updAddBtn);
         document.querySelectorAll('#cartPartsResult .cp-add').forEach(b => { b.textContent = cart.some(c => c.id === b.dataset.add) ? '✓ 追加済' : '追加'; });
@@ -2494,7 +2506,10 @@ img,canvas,table{max-width:100%}
         const show = hasAny && cEl('cartModal').classList.contains('hidden');
         bar.classList.toggle('hidden', !show);
         document.body.classList.toggle('has-cart-bar', show);
+        bar.classList.toggle('min', !!cartBarMin);
+        document.body.classList.toggle('cart-bar-min', show && !!cartBarMin);
         cEl('cartCount').textContent = T.count;
+        cEl('cartMiniCount').textContent = T.count;
         cEl('cartBarSum').textContent = T.sum > 0 ? cYen(T.sum) : '';
         const badge = cEl('quickCartBadge');
         if (badge) badge.textContent = T.count > 0 ? `（${T.count}点 選択中）` : '';
@@ -3030,6 +3045,10 @@ function cFname() {
         hideCart();
     }
     cEl('cartOpen').addEventListener('click', openCart);
+    function setCartBarMin(v) { cartBarMin = v; try { localStorage.setItem('njh_cartbar_min', v ? '1' : '0'); } catch (e) {} updateCartUI(); }
+    cEl('cartMin').addEventListener('click', () => setCartBarMin(true));
+    cEl('cartMini').addEventListener('click', () => setCartBarMin(false));
+    updateCartUI();
     cEl('cartClose').addEventListener('click', closeCart);
     cEl('cartModal').addEventListener('click', e => { if (e.target === cEl('cartModal')) closeCart(); });
     cEl('quickCart').addEventListener('click', () => {

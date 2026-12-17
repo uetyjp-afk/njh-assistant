@@ -100,6 +100,7 @@ header h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 <section id="v2" hidden><div class="list" id="list"></div></section>
 <section id="v3" hidden><div class="wrap">
 <div id="form">
+<button type="button" id="bFormsTop" style="display:block;width:100%;margin:0 0 12px;padding:11px 12px;border:2px solid #0e6b47;border-radius:10px;background:#e8f3ee;color:#0a4630;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit">📄 様式一覧へ戻る</button>
 <fieldset><legend>ご注文情報</legend>
 <div class="row"><div><label class="f">ご注文日</label><input type="date" id="orderDate"></div><div><label class="f">ご希望納期</label><input type="date" id="wishDate"></div></div>
 <label class="f">貴店名 <small style="color:var(--r)">必須</small></label><input type="text" id="shop" autocomplete="organization">
@@ -773,7 +774,8 @@ function startNewOrder(){
 }
 $('bNew').onclick=startNewOrder;
 $('topNew').onclick=startNewOrder;
-$('bForms').onclick=()=>{if(!FM)return;saveHaDraft();location.hash='brand-'+FM.brand.toLowerCase()};
+const goForms=()=>{if(!FM){location.hash='';return}saveHaDraft();location.hash='brand-'+FM.brand.toLowerCase()};
+$('bForms').onclick=goForms;$('bFormsTop').onclick=goForms;
 $('bHist').onclick=()=>{
   const a=sentOrders();
   const escH=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
