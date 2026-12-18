@@ -424,35 +424,38 @@ function jpegBytes(){
   return a
 }
 
+/* イヤーモールド注文書はA5（148x210mm）で出力。他の様式はA4 */
+const PAGE_A4=[595.28,841.89],PAGE_A5=[419.53,595.28];
+const formPageSize=id=>id==='ear_mold'?PAGE_A5:PAGE_A4;
 async function imagePdf(pages){
   const enc=new TextEncoder(),parts=[],off=[];let len=0;
   const add=x=>{const u=typeof x==='string'?enc.encode(x):x;parts.push(u);len+=u.length};
   const imgs=[];
-  for(const url of pages){
+  for(const pg of pages){const url=typeof pg==='string'?pg:pg.src;const ps=(typeof pg==='object'&&pg.size)||PAGE_A4;
     const r=await fetch(url),buf=new Uint8Array(await r.arrayBuffer());
     const im=new Image();im.src=url;
     if(im.decode)await im.decode();else await new Promise((res,rej)=>{im.onload=res;im.onerror=rej});
-    imgs.push({bytes:buf,w:im.naturalWidth||595,h:im.naturalHeight||842});
+    imgs.push({bytes:buf,w:im.naturalWidth||595,h:im.naturalHeight||842,pw:ps[0],ph:ps[1]});
   }
   const n=imgs.length,total=2+3*n;
   add('%PDF-1.4\n');
   const ob=(no,body)=>{off[no]=len;add(no+' 0 obj\n');if(typeof body==='string')add(body);else body();add('\nendobj\n')};
   ob(1,'<</Type/Catalog/Pages 2 0 R>>');
   ob(2,'<</Type/Pages/Kids['+imgs.map((_,i)=>(3+3*i)+' 0 R').join(' ')+']/Count '+n+'>>');
-  imgs.forEach((im,i)=>{const p=3+3*i;ob(p,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</Im0 '+(p+1)+' 0 R>>>>/Contents '+(p+2)+' 0 R>>');ob(p+1,()=>{add('<</Type/XObject/Subtype/Image/Width '+im.w+'/Height '+im.h+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+im.bytes.length+'>>\nstream\n');add(im.bytes);add('\nendstream')});const c='q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';ob(p+2,'<</Length '+c.length+'>>\nstream\n'+c+'\nendstream')});
+  imgs.forEach((im,i)=>{const p=3+3*i;ob(p,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+im.pw+' '+im.ph+']/Resources<</XObject<</Im0 '+(p+1)+' 0 R>>>>/Contents '+(p+2)+' 0 R>>');ob(p+1,()=>{add('<</Type/XObject/Subtype/Image/Width '+im.w+'/Height '+im.h+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+im.bytes.length+'>>\nstream\n');add(im.bytes);add('\nendstream')});const c='q '+im.pw+' 0 0 '+im.ph+' 0 0 cm /Im0 Do Q';ob(p+2,'<</Length '+c.length+'>>\nstream\n'+c+'\nendstream')});
   const xo=len;add('xref\n0 '+(total+1)+'\n0000000000 65535 f \n');for(let i=1;i<=total;i++)add(String(off[i]).padStart(10,'0')+' 00000 n \n');add('trailer<</Size '+(total+1)+'/Root 1 0 R>>\nstartxref\n'+xo+'\n%%EOF');
   return new Blob(parts,{type:'application/pdf'});
 }
 function pdf(){
-  const j=jpegBytes(),e=new TextEncoder(),parts=[],off=[];let len=0;
+  const ps=formPageSize(FM&&FM.id),j=jpegBytes(),e=new TextEncoder(),parts=[],off=[];let len=0;
   const add=x=>{const u=typeof x==='string'?e.encode(x):x;parts.push(u);len+=u.length};
   add('%PDF-1.4\n');
   const ob=(n,body)=>{off[n]=len;add(`${n} 0 obj\n`);if(typeof body==='string')add(body);else body();add('\nendobj\n')};
   ob(1,'<</Type/Catalog/Pages 2 0 R>>');
   ob(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');
-  ob(3,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>');
+  ob(3,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+ps[0]+' '+ps[1]+']/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>');
   ob(4,()=>{add(`<</Type/XObject/Subtype/Image/Width ${cv.width}/Height ${cv.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>\nstream\n`);add(j);add('\nendstream')});
-  const c='q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';
+  const c='q '+ps[0]+' 0 0 '+ps[1]+' 0 0 cm /Im0 Do Q';
   ob(5,`<</Length ${c.length}>>\nstream\n${c}\nendstream`);
   const xo=len;
   add('xref\n0 6\n0000000000 65535 f \n');
@@ -523,7 +526,7 @@ $('bPdf').onclick=async()=>{
     }
     if(!ensureDrawn())return;
     if(!lines.length){toast('補聴器とパーツ・備品の両方を入力してください');return;}
-    partsPdfBlob(lines);const combined=await imagePdf([cv.toDataURL('image/jpeg',0.92),partsPdfBlob.img]);
+    partsPdfBlob(lines);const combined=await imagePdf([{src:cv.toDataURL('image/jpeg',0.92),size:formPageSize(FM&&FM.id)},partsPdfBlob.img]);
     dl(combined,fname()+'_補聴器_備品_2ページ.pdf');toast('2ページPDFを保存しました');
   }catch(e){console.error(e);toast('PDFの作成に失敗しました：'+((e&&e.message)||e))}
 };
@@ -546,7 +549,7 @@ $('bPng').onclick=()=>{
 };
 $('bPrint').onclick=()=>{
   if(!ensureDrawn())return;
-  try{window.print()}catch(e){}
+  try{let st=null;if(FM&&FM.id==='ear_mold'){st=document.createElement('style');st.textContent='@media print{@page{size:A5;margin:0}.pv canvas{width:148mm;height:210mm}}';document.head.appendChild(st)}window.print();if(st)setTimeout(()=>st.remove(),1000)}catch(e){}
   markSent();
   toast('印刷画面が開かない場合は「PDF保存」からお使いください')
 };
@@ -639,8 +642,8 @@ function manualSend(files,sub,body,to){
 /* ---- 送信前の確認画面 ---- */
 function printPreviewItems(items){
   const box=document.createElement('div'),st=document.createElement('style');box.id='combinedPrintSheet';
-  box.innerHTML=items.map(it=>`<img src="${it.src}" style="display:block;width:210mm;height:297mm;page-break-after:always">`).join('');
-  st.textContent='@media print{body>*:not(#combinedPrintSheet){display:none!important}#combinedPrintSheet{display:block!important}#combinedPrintSheet img:last-child{page-break-after:auto}@page{size:A4;margin:0}}@media screen{#combinedPrintSheet{display:none}}';
+  box.innerHTML=items.map(it=>{const a5=it.size===PAGE_A5;return `<img src="${it.src}" style="display:block;width:${a5?148:210}mm;height:${a5?210:297}mm;page-break-after:always${a5?';page:a5sheet':''}">`}).join('');
+  st.textContent='@media print{body>*:not(#combinedPrintSheet){display:none!important}#combinedPrintSheet{display:block!important}#combinedPrintSheet img:last-child{page-break-after:auto}@page{size:A4;margin:0}@page a5sheet{size:A5;margin:0}}@media screen{#combinedPrintSheet{display:none}}';
   document.head.appendChild(st);document.body.appendChild(box);window.print();setTimeout(()=>{box.remove();st.remove()},1000);
 }
 function confirmSend(title,summary,items){
@@ -731,10 +734,10 @@ $('bBoth').onclick=async()=>{
     const lines=readPartsCart();
     const pBlob=partsPdfBlob(lines);
     const pages=[cv.toDataURL('image/jpeg',0.92),partsPdfBlob.img];
-    const combined=await imagePdf(pages);
+    const combined=await imagePdf([{src:pages[0],size:formPageSize(FM&&FM.id)},pages[1]]);
     const combinedName=fname()+'_補聴器_備品_2ページ.pdf';
     const files=[new File([combined],combinedName,{type:'application/pdf'})];
-    const items=[{cap:'① 補聴器注文書',src:pages[0]},{cap:'② パーツ・備品注文書',src:pages[1]}];
+    const items=[{cap:'① 補聴器注文書',src:pages[0],size:formPageSize(FM&&FM.id)},{cap:'② パーツ・備品注文書',src:pages[1]}];
     const okSend=await confirmSend('この内容で送りますか？',($('shop').value||'貴店名未入力')+'　／　2ページPDF（補聴器＋パーツ・備品 '+lines.length+'品目）',items);
     if(!okSend)return;
     if(okSend==='print'){printPreviewItems(items);markSent();return}
