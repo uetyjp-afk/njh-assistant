@@ -3179,19 +3179,16 @@ function cFname() {
 
     function updateBackToHa() {
         const a = cEl('backToHa'), g = cEl('haGo'), q = cEl('quickHaOrder');
-        let href = './order/index.html', sub = '補聴器の注文書を作成します', qsub = '';
+        // 注文書は様式一覧から始める（前回開いていた様式へ直接飛ばない）。
+        // パーツ画面の「補聴器の注文に戻る」だけは、入力中の様式へ戻れるようにする
+        let href = './order/index.html';
         try {
             const d = JSON.parse(localStorage.getItem('njh_ha_draft_v1') || 'null');
-            if (d && d.formId) {
-                href = './order/index.html#form-' + d.formId;
-                const nm = d.fields && d.fields.name ? '／' + d.fields.name : '';
-                sub = '入力中：' + (d.formName || '補聴器注文書') + nm + '（入力内容はそのまま残っています）';
-                qsub = '入力中：' + (d.formName || '補聴器注文書') + '<br>タップで続きから';
-            }
+            if (d && d.formId) href = './order/index.html#form-' + d.formId;
         } catch (e) {}
         if (a) a.href = href;
-        if (g) { g.href = href; cEl('haGoSub').textContent = sub; }
-        if (q) { q.href = href; const qs = cEl('quickHaSub'); if (qs && qsub) qs.innerHTML = qsub; }
+        if (g) { g.href = './order/index.html'; cEl('haGoSub').textContent = '補聴器の注文書を作成します'; }
+        if (q) { q.href = './order/index.html'; const qs = cEl('quickHaSub'); if (qs) qs.innerHTML = 'Beltone / Unitron 全14様式<br>入力 → PDF・FAX・メール'; }
     }
     updateBackToHa();
     setInterval(() => { updateBackToHa(); loadHaSnap(); }, 2000);
