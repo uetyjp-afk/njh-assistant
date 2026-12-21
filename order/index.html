@@ -102,11 +102,16 @@ main{padding-bottom:330px}
 .moldBack{display:block;width:100%;margin:8px 0;padding:11px 12px;border:2px solid #1d4e89;border-radius:10px;background:#fff;color:#1d4e89;font-size:15px;font-weight:700;cursor:pointer}
 .draftRow{display:flex;gap:8px;align-items:stretch}.draftRow .item{flex:1;min-width:0}.draftDel{flex:none;border:1px solid #e57373;background:#fff;color:#b3261e;border-radius:10px;padding:0 14px;font:inherit;font-weight:700;cursor:pointer}
 .moldCarry{background:#fff7e6;color:#7a4a00;border:1.5px solid #d97706;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:14px;line-height:1.6}
+.draft-badge{display:inline-block;font-style:normal;font-size:11px;font-weight:700;color:#7a5b00;background:#ffefc2;border:1px solid #e3c878;border-radius:999px;padding:1px 8px;margin-left:6px;white-space:nowrap}
+.formSearch{max-width:760px;margin:14px auto 0}
+.formSearch input[type=search]{width:100%;padding:12px;font-size:16px;border:2px solid var(--g);border-radius:10px;background:#fff;color:var(--ink);font-family:inherit;box-sizing:border-box}
+.formSearch .list{margin-top:10px}
+
 </style></head><body>
 <header><button class="back" id="back" hidden>‹ 戻る</button><h1 id="ttl">NJH 補聴器 ご注文書 作成</h1><nav class="hnav"><button type="button" id="topNew" style="border:0;color:#fff;background:#7c3aed;border-radius:14px;padding:6px 9px;font-size:12px;white-space:nowrap">＋ 新規注文</button><a href="../index.html" style="background:#ff7a00;color:#fff;font-weight:700;padding:7px 14px;border-radius:999px;text-decoration:none;display:inline-block;font-size:14px;white-space:nowrap">🏠 ホームに戻る</a><a href="../index.html#cart" id="navParts">🔩 パーツ注文</a><a href="../index.html#repair">🔧 修理可否</a></nav></header>
 <main>
-<section id="v1"><p class="note" style="text-align:center;margin-top:20px">メーカーを選んでください</p><div class="tiles" id="tiles"></div><div class="tiles" style="margin-top:0"><a class="tile" href="./repair/index.html?form=repair" style="text-decoration:none;display:block;background:#0a4630"><b>🔧 修理依頼書</b><span>自動入力・2026年11月版（2611）<i id="repairDraftBadge" hidden style="font-style:normal;font-size:11px;font-weight:700;color:#7a5b00;background:#ffefc2;border:1px solid #e3c878;border-radius:999px;padding:1px 8px;margin-left:6px;white-space:nowrap">下書きあり</i></span></a><a class="tile" href="./repair/index.html?form=loss" style="text-decoration:none;display:block;background:#1d4e89"><b>📄 紛失保証注文書</b><span>自動入力</span></a></div><script>try{var _rq=JSON.parse(localStorage.getItem('njh_req_v1')||'null');if(_rq&&_rq.repair&&((_rq.repair.kinds||[]).length||(_rq.repair.syms||[]).length||_rq.repair.comment||(_rq.common&&_rq.common.cust)))document.getElementById('repairDraftBadge').hidden=false}catch(e){}</script><div id="draftBox"></div></section>
-<section id="v2" hidden><div class="list" id="list"></div></section>
+<section id="v1"><div class="formSearch"><input id="formQ" type="search" placeholder="🔍 様式名で検索（例：モールド、Moxi）" autocomplete="off"><div id="formQRes" class="list" hidden></div><p id="formQNone" class="note" style="text-align:center" hidden>該当する様式がありません</p></div><p class="note" style="text-align:center;margin-top:20px">メーカーを選んでください</p><div class="tiles" id="tiles"></div><div class="tiles" style="margin-top:0"><a class="tile" href="./repair/index.html?form=repair" style="text-decoration:none;display:block;background:#0a4630"><b>🔧 修理依頼書</b><span>自動入力・2026年11月版（2611）<i id="repairDraftBadge" hidden style="font-style:normal;font-size:11px;font-weight:700;color:#7a5b00;background:#ffefc2;border:1px solid #e3c878;border-radius:999px;padding:1px 8px;margin-left:6px;white-space:nowrap">下書きあり</i></span></a><a class="tile" href="./repair/index.html?form=loss" style="text-decoration:none;display:block;background:#1d4e89"><b>📄 紛失保証注文書</b><span>自動入力</span></a></div><script>try{var _rq=JSON.parse(localStorage.getItem('njh_req_v1')||'null');if(_rq&&_rq.repair&&((_rq.repair.kinds||[]).length||(_rq.repair.syms||[]).length||_rq.repair.comment||(_rq.common&&_rq.common.cust)))document.getElementById('repairDraftBadge').hidden=false}catch(e){}</script><div id="draftBox"></div></section>
+<section id="v2" hidden><div class="formSearch"><input id="formQ2" type="search" placeholder="🔍 このメーカーの様式を絞り込み（例：モールド、Moxi）" autocomplete="off"><p id="formQ2None" class="note" style="text-align:center" hidden>該当する様式がありません</p></div><div class="list" id="list"></div></section>
 <section id="v3" hidden><div class="wrap">
 <div id="form">
 <button type="button" id="bFormsTop" style="display:block;width:100%;margin:0 0 12px;padding:11px 12px;border:2px solid #0e6b47;border-radius:10px;background:#e8f3ee;color:#0a4630;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit">📄 様式一覧へ戻る</button>
@@ -219,6 +224,22 @@ $('tiles').onclick=e=>{const b=e.target.closest('[data-b]');if(b)location.hash='
 $('list').onclick=e=>{const b=e.target.closest('[data-f]');if(b)location.hash='form-'+b.dataset.f};
 $('back').onclick=()=>{history.length>1?history.back():location.hash=''};
 
+/* 下書きの有無：様式ごとの下書き（njh_ha_drafts_v1）か、現在編集中の下書き（njh_ha_draft_v1）に中身があれば「あり」。一覧では下書きありの様式を先頭に寄せる（同士の元の順序は維持） */
+function hasHaDraft(id){
+  try{
+    const m=JSON.parse(ls.get('njh_ha_drafts_v1')||'{}')||{};
+    if(m[id])return true;
+    const d=JSON.parse(ls.get('njh_ha_draft_v1')||'null');
+    if(d&&d.formId===id){
+      const f=d.fields||{};
+      if(f.name||f.kana||f.age||f.note)return true;
+      const st=d.ST||{};
+      return Object.keys(st).some(k=>{const v=st[k];return Array.isArray(v)?v.length:!!v});
+    }
+  }catch(e){}
+  return false;
+}
+
 /* 下書き保存から開く：様式一覧（v1）に保存済み下書きの一覧を出す */
 function renderDraftBox(){
   const box=$('draftBox');if(!box)return;
@@ -238,6 +259,28 @@ function renderDraftBox(){
   box.querySelectorAll('[data-draft]').forEach(b=>b.onclick=()=>{location.hash='form-'+b.dataset.draft});
   box.querySelectorAll('[data-draft-del]').forEach(b=>b.onclick=()=>{const id=b.dataset.draftDel;const d=rows.find(x=>x.formId===id);const f2=FORMS.find(x=>x.id===id);const nm2=d&&d.fields&&d.fields.name?d.fields.name+' 様':'お客様名なし';if(!confirm('この下書きを削除しますか？\n'+((d&&d.formName)||(f2&&f2.name)||id)+'／'+nm2+'\n削除すると元に戻せません。'))return;try{let m2={};try{m2=JSON.parse(ls.get('njh_ha_drafts_v1')||'{}')||{}}catch(e){}delete m2[id];ls.set('njh_ha_drafts_v1',JSON.stringify(m2));const cur=JSON.parse(ls.get('njh_ha_draft_v1')||'null');if(cur&&cur.formId===id)localStorage.removeItem('njh_ha_draft_v1')}catch(e){}if(typeof FM!=='undefined'&&FM&&FM.id===id)draftSuppressed=true;toast('下書きを削除しました');renderDraftBox()});
 }
+
+/* 様式名検索：メーカー横断（v1）とメーカー内絞り込み（v2）。全半角・大小文字・ひらがな/カタカナの揺れを吸収 */
+function formNorm(s){return String(s||'').normalize('NFKC').toLowerCase().replace(/[\u3041-\u3096]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x60)).replace(/[\s　\-‐・/／]/g,'')}
+function formMatch(f,q){const t=formNorm(f.name+' '+f.sub+' '+f.brand+' '+((BR[f.brand]||[])[1]||''));return String(q).split(/[\s　]+/).filter(Boolean).every(w=>t.includes(formNorm(w)))}
+function renderFormSearch(){
+  const inp=$('formQ'),res=$('formQRes'),none=$('formQNone');if(!inp||!res)return;
+  const q=inp.value.trim();
+  if(!q){res.hidden=true;res.innerHTML='';if(none)none.hidden=true;return}
+  const hits=FORMS.filter(f=>formMatch(f,q));
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  res.innerHTML=hits.map(f=>'<button type="button" class="item" data-fq="'+esc(f.id)+'" style="border-left-color:'+((BR[f.brand]||[])[2]||'#888')+'"><span><b>'+esc(f.name)+'</b><small>'+esc((BR[f.brand]||[])[1]||f.brand)+'／'+esc(f.sub)+'</small>'+((typeof hasHaDraft==='function'&&hasHaDraft(f.id))?'<i class="draft-badge">下書きあり</i>':'')+'</span><em>様式 '+esc(f.ed)+'</em></button>').join('');
+  res.hidden=!hits.length;if(none)none.hidden=!!hits.length;
+  res.querySelectorAll('[data-fq]').forEach(b=>b.onclick=()=>{location.hash='form-'+b.dataset.fq});
+}
+function filterBrandList(){
+  const inp=$('formQ2'),none=$('formQ2None');if(!inp)return;
+  const q=inp.value.trim();let shown=0;
+  $('list').querySelectorAll('.item').forEach(el=>{const hit=!q||formNorm(el.dataset.search||el.textContent).includes(formNorm(q));el.style.display=hit?'':'none';if(hit)shown++});
+  if(none)none.hidden=shown>0;
+}
+$('formQ').addEventListener('input',renderFormSearch);
+$('formQ2').addEventListener('input',filterBrandList);
 /* モールド注文書：補聴器注文書からの引き継ぎ表示＋元の注文書へ戻るボタン（入力画面上部） */
 function renderMoldCarryBox(f){
   const box=$('moldCarryBox');if(!box)return;
@@ -256,8 +299,8 @@ function route(){const h=location.hash.slice(1);let m;
   if(m=h.match(/^form-(\w+)$/)){const f=FORMS.find(x=>x.id===m[1]);if(f){openForm(f);return}}
 try{sessionStorage.removeItem('njh_mold_carry');sessionStorage.removeItem('njh_mold_carry_info');sessionStorage.removeItem('njh_mold_from')}catch(e){}
 if(m=h.match(/^brand-(\w+)$/)){const n=Object.keys(BR).find(k=>k.toLowerCase()===m[1]);if(n){const c=BR[n];document.documentElement.style.setProperty('--g',c[2]);$('ttl').textContent=n+'（'+c[1]+'）';
-  $('list').innerHTML=FORMS.filter(f=>f.brand===n).map(f=>`<button class="item" data-f="${f.id}" style="border-left-color:${c[2]}"><span><b>${f.name}</b><small>${f.sub}</small></span><em>様式 ${f.ed}</em></button>`).join('')+(n==='Other'?`<a class="item" href="./202610_earmold_ordersheet.xlsx" style="border-left-color:#2e7d32;text-decoration:none"><span><b>イヤモールド注文書（Excel）</b><small>Excelファイル（空様式）</small></span><em>Excel</em></a>`:`<a class="item" href="./202604_ordersheet.xlsx" style="border-left-color:#2e7d32;text-decoration:none"><span><b>オーダーシート</b><small>Excelファイル（Beltone・Unitron共通）</small></span><em>Excel</em></a>`);$('v2').hidden=false;return}}
- $('ttl').textContent='NJH 補聴器 ご注文書 作成';$('v1').hidden=false;renderDraftBox()}
+  $('list').innerHTML=FORMS.filter(f=>f.brand===n).map(f=>`<button class="item" data-f="${f.id}" data-search="${f.name} ${f.sub} ${n} ${c[1]}" style="border-left-color:${c[2]}"><span><b>${f.name}</b><small>${f.sub}</small></span><em>様式 ${f.ed}</em></button>`).join('')+(n==='Other'?`<a class="item" data-search="イヤモールド注文書 Excel" href="./202610_earmold_ordersheet.xlsx" style="border-left-color:#2e7d32;text-decoration:none"><span><b>イヤモールド注文書（Excel）</b><small>Excelファイル（空様式）</small></span><em>Excel</em></a>`:`<a class="item" data-search="オーダーシート Excel" href="./202604_ordersheet.xlsx" style="border-left-color:#2e7d32;text-decoration:none"><span><b>オーダーシート</b><small>Excelファイル（Beltone・Unitron共通）</small></span><em>Excel</em></a>`);const fq2=$('formQ2');if(fq2)fq2.value='';filterBrandList();$('v2').hidden=false;return}}
+ $('ttl').textContent='NJH 補聴器 ご注文書 作成';$('v1').hidden=false;renderDraftBox();renderFormSearch()}
 addEventListener('hashchange',route);
 /* ---------- form UI ---------- */
 const sel=(el,k)=>[...el.querySelectorAll('input:checked')].map(x=>x.value);
