@@ -240,7 +240,9 @@ function hasHaDraft(id){
   return false;
 }
 
-/* 下書き保存から開く：様式一覧（v1）に保存済み下書きの一覧を出す */
+/* 下書き保存から開く：様式一覧（v1）に保存済み下書きの一覧を出す（お客様名・フリガナ・様式名で検索可） */
+let draftQ='';
+function draftMatch(d,f,q){if(!String(q||'').trim())return true;const t=formNorm((d.formName||f.name)+' '+f.name+' '+f.sub+' '+f.brand+' '+((d.fields&&d.fields.name)||'')+' '+((d.fields&&d.fields.kana)||''));return String(q).split(/[\s　]+/).filter(Boolean).every(w=>t.includes(formNorm(w)))}
 function renderDraftBox(){
   const box=$('draftBox');if(!box)return;
   let m={};try{m=JSON.parse(ls.get('njh_ha_drafts_v1')||'{}')||{}}catch(e){}
@@ -248,16 +250,23 @@ function renderDraftBox(){
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const rows=Object.values(m).filter(d=>d&&d.formId&&FORMS.some(f=>f.id===d.formId)).sort((a,b)=>(b.savedAt||0)-(a.savedAt||0));
   const head='<p class="note" style="text-align:center;margin:18px 0 8px;font-weight:700">💾 下書き保存から開く</p>';
-  if(!rows.length){box.innerHTML=head+'<p class="note" style="text-align:center;margin:0 0 12px">保存された下書きはありません</p>';return}
-  box.innerHTML=head+'<div class="list">'+rows.map(d=>{
-    const f=FORMS.find(x=>x.id===d.formId);
-    const nm=d.fields&&d.fields.name?esc(d.fields.name)+' 様':'（お客様名なし）';
-    const dt=d.savedAt?new Date(d.savedAt):null;
-    const ds=dt?(dt.getMonth()+1)+'/'+dt.getDate()+' '+String(dt.getHours()).padStart(2,'0')+':'+String(dt.getMinutes()).padStart(2,'0')+' 保存':'';
-    return '<div class="draftRow"><button type="button" class="item" data-draft="'+esc(d.formId)+'" style="border-left-color:#b45309;text-align:left"><span><b>'+esc(d.formName||f.name)+'</b><small>'+nm+(ds?'／'+ds:'')+'</small></span><em>下書き</em></button><button type="button" class="draftDel" data-draft-del="'+esc(d.formId)+'" aria-label="この下書きを削除">🗑 削除</button></div>';
-  }).join('')+'</div>';
-  box.querySelectorAll('[data-draft]').forEach(b=>b.onclick=()=>{location.hash='form-'+b.dataset.draft});
-  box.querySelectorAll('[data-draft-del]').forEach(b=>b.onclick=()=>{const id=b.dataset.draftDel;const d=rows.find(x=>x.formId===id);const f2=FORMS.find(x=>x.id===id);const nm2=d&&d.fields&&d.fields.name?d.fields.name+' 様':'お客様名なし';if(!confirm('この下書きを削除しますか？\n'+((d&&d.formName)||(f2&&f2.name)||id)+'／'+nm2+'\n削除すると元に戻せません。'))return;try{let m2={};try{m2=JSON.parse(ls.get('njh_ha_drafts_v1')||'{}')||{}}catch(e){}delete m2[id];ls.set('njh_ha_drafts_v1',JSON.stringify(m2));const cur=JSON.parse(ls.get('njh_ha_draft_v1')||'null');if(cur&&cur.formId===id)localStorage.removeItem('njh_ha_draft_v1')}catch(e){}if(typeof FM!=='undefined'&&FM&&FM.id===id)draftSuppressed=true;toast('下書きを削除しました');renderDraftBox()});
+  if(!rows.length){draftQ='';box.innerHTML=head+'<p class="note" style="text-align:center;margin:0 0 12px">保存された下書きはありません</p>';return}
+  box.innerHTML=head+'<div class="formSearch" style="margin-top:0"><input id="draftQ" type="search" placeholder="🔍 下書きを検索（お客様名・様式名）" autocomplete="off" value="'+esc(draftQ)+'"><p id="draftQNone" class="note" style="text-align:center" hidden>該当する下書きがありません</p></div><div class="list" id="draftList" style="margin-top:10px"></div>';
+  const draw=()=>{
+    const hits=rows.filter(d=>draftMatch(d,FORMS.find(x=>x.id===d.formId),draftQ));
+    const none=$('draftQNone');if(none)none.hidden=!!hits.length;
+    $('draftList').innerHTML=hits.map(d=>{
+      const f=FORMS.find(x=>x.id===d.formId);
+      const nm=d.fields&&d.fields.name?esc(d.fields.name)+' 様':'（お客様名なし）';
+      const dt=d.savedAt?new Date(d.savedAt):null;
+      const ds=dt?(dt.getMonth()+1)+'/'+dt.getDate()+' '+String(dt.getHours()).padStart(2,'0')+':'+String(dt.getMinutes()).padStart(2,'0')+' 保存':'';
+      return '<div class="draftRow"><button type="button" class="item" data-draft="'+esc(d.formId)+'" style="border-left-color:#b45309;text-align:left"><span><b>'+esc(d.formName||f.name)+'</b><small>'+nm+(ds?'／'+ds:'')+'</small></span><em>下書き</em></button><button type="button" class="draftDel" data-draft-del="'+esc(d.formId)+'" aria-label="この下書きを削除">🗑 削除</button></div>';
+    }).join('');
+    box.querySelectorAll('[data-draft]').forEach(b=>b.onclick=()=>{location.hash='form-'+b.dataset.draft});
+    box.querySelectorAll('[data-draft-del]').forEach(b=>b.onclick=()=>{const id=b.dataset.draftDel;const d=rows.find(x=>x.formId===id);const f2=FORMS.find(x=>x.id===id);const nm2=d&&d.fields&&d.fields.name?d.fields.name+' 様':'お客様名なし';if(!confirm('この下書きを削除しますか？\n'+((d&&d.formName)||(f2&&f2.name)||id)+'／'+nm2+'\n削除すると元に戻せません。'))return;try{let m2={};try{m2=JSON.parse(ls.get('njh_ha_drafts_v1')||'{}')||{}}catch(e){}delete m2[id];ls.set('njh_ha_drafts_v1',JSON.stringify(m2));const cur=JSON.parse(ls.get('njh_ha_draft_v1')||'null');if(cur&&cur.formId===id)localStorage.removeItem('njh_ha_draft_v1')}catch(e){}if(typeof FM!=='undefined'&&FM&&FM.id===id)draftSuppressed=true;toast('下書きを削除しました');renderDraftBox()});
+  };
+  $('draftQ').addEventListener('input',e=>{draftQ=e.target.value;draw()});
+  draw();
 }
 
 /* 様式名検索：メーカー横断（v1）とメーカー内絞り込み（v2）。全半角・大小文字・ひらがな/カタカナの揺れを吸収 */
