@@ -47,7 +47,7 @@ a.back{color:#fff;font-size:12px;opacity:.9;text-decoration:none}
 <body>
 <header>
 <h1>修理・紛失の依頼書</h1>
-<p>修理依頼書は2026年11月版（2611）です。補聴器を選ぶと 店名・氏名・シリアル・購入日 が自動で入ります。<a class="back" href="./repair2611.pdf" target="_blank" rel="noopener" style="color:#fff;text-decoration:underline">白紙PDFを見る</a> <a class="back" href="../../index.html" style="background:#ff7a00;color:#fff;font-weight:700;padding:7px 14px;border-radius:999px;text-decoration:none;display:inline-block;font-size:14px;white-space:nowrap">🏠 ホームに戻る</a></p>
+<p>修理依頼書は2026年11月版（2611）です。補聴器を選ぶと 店名・氏名・シリアル・購入日 が自動で入ります。<a class="back" href="./repair2611.pdf" target="_blank" rel="noopener" style="color:#fff;text-decoration:underline">白紙PDFを見る</a> <a class="back" href="../index.html" style="background:#0a4630;color:#fff;font-weight:700;padding:7px 14px;border-radius:999px;text-decoration:none;display:inline-block;font-size:14px;white-space:nowrap">📄 注文書（様式一覧）</a> <a class="back" href="../../index.html" style="background:#ff7a00;color:#fff;font-weight:700;padding:7px 14px;border-radius:999px;text-decoration:none;display:inline-block;font-size:14px;white-space:nowrap">🏠 ホームに戻る</a></p>
 </header>
 <main>
 <nav>
@@ -55,6 +55,7 @@ a.back{color:#fff;font-size:12px;opacity:.9;text-decoration:none}
 <button type="button" data-form="loss">📄 紛失保証注文書</button>
 </nav>
 <div id="linkInfo"></div>
+<div id="reqWarn"></div>
 <div id="secs"></div>
 <div class="card">
 <h2>プレビュー</h2>
@@ -64,6 +65,8 @@ a.back{color:#fff;font-size:12px;opacity:.9;text-decoration:none}
 <button type="button" class="b-print" id="pr">印刷</button><button type="button" id="clr" style="background:#eee">入力をクリア</button>
 </div>
 <p class="note" id="dlNote"></p>
+</div>
+<div class="card" id="reqHistCard"><h2>🕘 依頼の履歴（この端末）</h2><div id="reqHist"></div><p class="note">「複製」で内容を読み込んで、再依頼に使えます。</p>
 </div>
 </main>
 <script>
@@ -120,6 +123,29 @@ function commonSection(){const c='common';return `<div class="card"><h2>お店�
  ${inp(c+'.cust','お客様名')}${inp(c+'.buy','購入日（販売日）','date')}
  </div><div class="g2">${inp(c+'.model','器種名')}</div>
  <div class="g2">${inp(c+'.noR','製造No（右）')}${inp(c+'.noL','製造No（左）')}</div></div>`}
+
+function missingReq(){const c=V.common,w=[];
+ if(!c.shop)w.push('貴店名');if(!c.cust)w.push('お客様名');if(!c.model)w.push('器種名');
+ if(V.form==='repair'){if(!V.repair.kinds.length)w.push('修理の種類');if(!V.repair.dateR)w.push('貴店受付日')}
+ else{if(!V.loss.date)w.push('ご注文日');if(!V.loss.serial)w.push('紛失補聴器のシリアルNO.');if(!V.loss.amount)w.push('今回のご注文品（金額）');if(!V.loss.todokePlace)w.push('届出先');if(!V.loss.todokeDate)w.push('届出年月日');if(!V.loss.todokeNo)w.push('紛失届 番号')}
+ return w}
+function updateReqWarn(){const w=missingReq(),el=$('#reqWarn');if(el)el.innerHTML=w.length?'<div style="background:#fff7e6;border:2px solid #e0a63c;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-weight:700;color:#7a4a00">⚠ 未入力：'+esc(w.join('、'))+'</div>':''}
+function confirmReq(){const w=missingReq();if(!w.length)return true;return confirm('未入力が残っています。\n未入力：'+w.join('、')+'\nこのまま続けますか？')}
+const REQ_HIST_KEY='njh_req_hist_v1';
+function reqHistLoad(){try{const a=JSON.parse(localStorage.getItem(REQ_HIST_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function recordReqHist(){const a=reqHistLoad();const sig=JSON.stringify(V);
+ if(a[0]&&a[0].sig===sig&&Date.now()-a[0].ts<300000)return;
+ a.unshift({ts:Date.now(),form:V.form,formName:V.form==='repair'?'修理依頼書':'紛失保証注文書',cust:V.common.cust||'',model:V.common.model||'',sig,data:JSON.parse(JSON.stringify(V))});
+ try{localStorage.setItem(REQ_HIST_KEY,JSON.stringify(a.slice(0,20)))}catch(e){}
+ renderReqHist()}
+function renderReqHist(){const box=$('#reqHist');if(!box)return;const a=reqHistLoad();
+ if(!a.length){box.innerHTML='<p class="note">PDF保存・送信・印刷した依頼がここに残ります</p>';return}
+ box.innerHTML=a.map((e,i)=>{const d=new Date(e.ts);const ds=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  return '<div style="display:flex;gap:8px;align-items:center;border-top:1px solid #e3e9ee;padding:8px 0"><div style="flex:1"><b>'+esc(ds)+'</b> '+esc(e.formName)+'<br><small>'+esc(e.cust)+(e.cust?' 様':'')+(e.model?'／'+esc(e.model):'')+'</small></div><button type="button" class="chip" data-reqdup="'+i+'">複製</button><button type="button" class="chip" data-reqdel="'+i+'">削除</button></div>'}).join('');
+ box.querySelectorAll('[data-reqdup]').forEach(b=>b.onclick=()=>{const e=reqHistLoad()[+b.dataset.reqdup];if(!e||!e.data)return;
+  if(!confirm('履歴の内容を読み込みますか？（現在の入力は上書きされます）'))return;
+  V=JSON.parse(JSON.stringify(e.data));if(V.form==='repair')V.repair.dateR=today();else V.loss.date=today();save();render();window.scrollTo({top:0,behavior:'smooth'})});
+ box.querySelectorAll('[data-reqdel]').forEach(b=>b.onclick=()=>{const a2=reqHistLoad();a2.splice(+b.dataset.reqdel,1);try{localStorage.setItem(REQ_HIST_KEY,JSON.stringify(a2))}catch(e){}renderReqHist()})}
 function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.form===V.form));
  $('#linkInfo').textContent=CUST?`顧客管理と連携中：${CUST.name||''} 様（カルテNo.${CUST.no||''}）`:'';
  const v=V[V.form];let h=haSection()+commonSection();
@@ -129,14 +155,17 @@ function render(){document.querySelectorAll('nav button').forEach(b=>b.classList
   ${v.kinds.includes('hf4')?inp('repair.hf4text','HF4の内容（　）内') :''}
   ${inp('repair.dateR','貴店受付日','date')}</div>
   <div class="card"><h2>③ 故障状況（当てはまるものを選択）</h2>${chipsHtml('repair.syms',SYMS.map(s=>[s[0],s[1]]))}
-  <div class="g3">${inp('repair.days','電池寿命早い（日数）','number')}${inp('repair.hours','充電寿命早い（時間）','number')}${inp('repair.tegusMm','テグス（mm）','number')}</div>
-  <label>テグス取付の種類</label>${chipsHtml('repair.tegusType',[['1','1本'],['ring','輪']],true)}</div>
+  ${v.syms.includes('dhayai')?inp('repair.days','電池寿命早い（日数）','number'):''}
+  ${v.syms.includes('juhayai')?inp('repair.hours','充電寿命早い（時間）','number'):''}
+  ${v.syms.includes('tegus')?inp('repair.tegusMm','テグス（mm）','number')+'<label>テグス取付の種類</label>'+chipsHtml('repair.tegusType',[['1','1本'],['ring','輪']],true):''}</div>
   <div class="card"><h2>コメント・付属品</h2>
   <label>コメント</label><textarea rows="2" data-b="repair.comment">${esc(v.comment)}</textarea>
   <div style="margin-top:6px">${chipsHtml('repair.shopConfirm',[['1','お店で上記の症状確認']],true)}</div>
   <label style="margin-top:10px">付属品（同封するもの）</label>${chipsHtml('repair.accs',ACCS.map(a=>[a[0],a[1]]))}
-  <div class="g2">${inp('repair.caseNum','ケース（個数）')}${inp('repair.batNum','電池（個数）')}</div>
-  <div class="g2">${inp('repair.mihonText','見本補聴器（内容）')}${inp('repair.sonotaText','その他（内容）')}</div></div>
+  ${v.accs.includes('case')?inp('repair.caseNum','ケース（個数）'):''}
+  ${v.accs.includes('battery')?inp('repair.batNum','電池（個数）'):''}
+  ${v.accs.includes('mihon')?inp('repair.mihonText','見本補聴器（内容）'):''}
+  ${v.accs.includes('sonota')?inp('repair.sonotaText','その他（内容）'):''}</div>
   <div class="card"><h2>備考・到着希望日</h2>
   ${chipsHtml('repair.telConsult',[['1','電話相談希望']],true)}
   <label>備考</label><textarea rows="2" data-b="repair.memo">${esc(v.memo)}</textarea>
@@ -152,8 +181,8 @@ function render(){document.querySelectorAll('nav button').forEach(b=>b.classList
   ${inp('loss.sizeL','レシーバーサイズ（左）')}${inp('loss.sizeR','レシーバーサイズ（右）')}
   ${inp('loss.domeL','耳せん（左）')}${inp('loss.domeR','耳せん（右）')}</div>
   <p class="note">サイン欄は印刷後に手書きでご記入ください。</p></div>`}
- $('#secs').innerHTML=h;bind();draw()}
-function bind(){document.querySelectorAll('[data-b]').forEach(el=>{el.oninput=()=>{setP(el.dataset.b,el.value);save();draw()}});
+ $('#secs').innerHTML=h;bind();draw();updateReqWarn();renderReqHist()}
+function bind(){document.querySelectorAll('[data-b]').forEach(el=>{el.oninput=()=>{setP(el.dataset.b,el.value);save();draw();updateReqWarn()}});
  document.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>{const[path,id,single]=b.dataset.chip.split('|');
   if(path==='repair.shopConfirm'){V.repair.shopConfirm=!V.repair.shopConfirm}
   else if(path==='repair.telConsult'){V.repair.telConsult=!V.repair.telConsult}
@@ -220,8 +249,8 @@ async function build(){const f=FORMS[V.form];const{PDFDocument}=PDFLib;const doc
  if(V.form==='repair')await add(await jpegBlobOf(f.bg1));
  await add(await new Promise(r=>cv.toBlob(r,'image/jpeg',0.92)));
  return new Blob([await doc.save()],{type:'application/pdf'})}
-$('#sh').onclick=async()=>{try{const b=await build();const fname=FORMS[V.form].file+'_'+(V.common.cust||'依頼書')+'.pdf';const file=new File([b],fname,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:fname});try{autoDbSaveR()}catch(e){}}else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fname;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);alert('この端末では共有が使えないため、PDFを保存しました。保存したPDFをメールやLINEに添付してください。')}}catch(e){if(e&&e.name!=='AbortError')alert('PDFを作成できませんでした')}};
-$('#dl').onclick=async()=>{try{const b=await build();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=FORMS[V.form].file+'_'+(V.common.cust||'依頼書')+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){alert('PDFを作成できませんでした')}};
+$('#sh').onclick=async()=>{if(!confirmReq())return;try{const b=await build();const fname=FORMS[V.form].file+'_'+(V.common.cust||'依頼書')+'.pdf';const file=new File([b],fname,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:fname});try{recordReqHist()}catch(e){}}else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fname;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);alert('この端末では共有が使えないため、PDFを保存しました。保存したPDFをメールやLINEに添付してください。')}}catch(e){if(e&&e.name!=='AbortError')alert('PDFを作成できませんでした')}};
+$('#dl').onclick=async()=>{if(!confirmReq())return;try{const b=await build();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=FORMS[V.form].file+'_'+(V.common.cust||'依頼書')+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);recordReqHist()}catch(e){alert('PDFを作成できませんでした')}};
 function dbSaveReq(){if(!CID){alert('顧客管理の顧客画面から開くと、履歴に保存できます。');return false}
 let db=null;try{db=JSON.parse(localStorage.getItem('njhc')||'null')}catch(e){}
 const cu=db&&(db.cs||[]).find(x=>String(x.id)===String(CID));if(!cu){alert('顧客管理に該当の顧客が見つかりませんでした。');return false}
@@ -233,7 +262,7 @@ RID=rec.id;return true}
 if($('#dbSave'))$('#dbSave').onclick=()=>{save();if(dbSaveReq())alert('保存しました：この顧客の依頼書の履歴に登録しました。')};
 $('#clr').onclick=()=>{if(!confirm('入力内容をクリアしますか？'))return;V={form:V.form,common:defCommon(),repair:defRepair(),loss:defLoss(),haSel:HAS.length-1,ear:'B'};for(const k of['shop','staff','tel','fax','cust'])if(P.get(k))V.common[k]=P.get(k);if(CUST&&!V.common.cust)V.common.cust=CUST.name||'';if(HAS.length&&V.haSel>=0)applyHa();save();render()};
 if($('#toCust'))$('#toCust').onclick=()=>{save();if(CID){if(!dbSaveReq())return;try{localStorage.setItem('njh_open_cust',JSON.stringify({id:CID,tab:'r'}))}catch(e){}}location.href='../../customer.html'};
-$('#pr').onclick=async()=>{try{const b=await build();const u=URL.createObjectURL(b);window.open(u,'_blank')}catch(e){alert('印刷用PDFを作成できませんでした')}};
+$('#pr').onclick=async()=>{if(!confirmReq())return;try{const b=await build();const u=URL.createObjectURL(b);window.open(u,'_blank');recordReqHist()}catch(e){alert('印刷用PDFを作成できませんでした')}};
 let RESTORED=false;
 if(RID){try{const D2=JSON.parse(localStorage.getItem('njhc')||'null');const cu=D2&&CID?(D2.cs||[]).find(x=>String(x.id)===String(CID)):null;const rec=cu&&(cu.reqs||[]).find(x=>String(x.id)===String(RID));if(rec&&rec.data){Object.assign(V,rec.data);RESTORED=true}}catch(e){}}
 if(HAS.length&&V.haSel>=0&&!RESTORED)applyHa();

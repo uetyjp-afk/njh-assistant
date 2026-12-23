@@ -108,9 +108,9 @@ main{padding-bottom:330px}
 .formSearch .list{margin-top:10px}
 
 </style></head><body>
-<header><button class="back" id="back" hidden>‹ 戻る</button><h1 id="ttl">NJH 補聴器 ご注文書 作成</h1><nav class="hnav"><button type="button" id="topNew" style="border:0;color:#fff;background:#7c3aed;border-radius:14px;padding:6px 9px;font-size:12px;white-space:nowrap">＋ 新規注文</button><a href="../index.html" style="background:#ff7a00;color:#fff;font-weight:700;padding:7px 14px;border-radius:999px;text-decoration:none;display:inline-block;font-size:14px;white-space:nowrap">🏠 ホームに戻る</a><a href="../index.html#cart" id="navParts">🔩 パーツ注文</a><a href="../index.html#repair">🔧 修理可否</a></nav></header>
+<header><button class="back" id="back" hidden>‹ 戻る</button><h1 id="ttl">NJH 補聴器 ご注文書 作成</h1><nav class="hnav"><button type="button" id="topNew" style="border:0;color:#fff;background:#7c3aed;border-radius:14px;padding:6px 9px;font-size:12px;white-space:nowrap">＋ 新規注文</button><a href="../index.html" style="background:#ff7a00;color:#fff;font-weight:700;padding:7px 14px;border-radius:999px;text-decoration:none;display:inline-block;font-size:14px;white-space:nowrap">🏠 ホームに戻る</a><a href="../index.html#cart" id="navParts">🔩 パーツ注文</a><a href="../index.html#repair">🔧 修理可否</a><a href="./repair/index.html?form=repair">🔧 修理依頼書</a></nav></header>
 <main>
-<section id="v1"><div class="formSearch"><input id="formQ" type="search" placeholder="🔍 様式名で検索（例：モールド、Moxi）" autocomplete="off"><div id="formQRes" class="list" hidden></div><p id="formQNone" class="note" style="text-align:center" hidden>該当する様式がありません</p></div><p class="note" style="text-align:center;margin-top:20px">メーカーを選んでください</p><div class="tiles" id="tiles"></div><div class="tiles" style="margin-top:0"><a class="tile" href="./repair/index.html?form=repair" style="text-decoration:none;display:block;background:#0a4630"><b>🔧 修理依頼書</b><span>自動入力・2026年11月版（2611）<i id="repairDraftBadge" hidden style="font-style:normal;font-size:11px;font-weight:700;color:#7a5b00;background:#ffefc2;border:1px solid #e3c878;border-radius:999px;padding:1px 8px;margin-left:6px;white-space:nowrap">下書きあり</i></span></a><a class="tile" href="./repair/index.html?form=loss" style="text-decoration:none;display:block;background:#1d4e89"><b>📄 紛失保証注文書</b><span>自動入力</span></a></div><script>try{var _rq=JSON.parse(localStorage.getItem('njh_req_v1')||'null');if(_rq&&_rq.repair&&((_rq.repair.kinds||[]).length||(_rq.repair.syms||[]).length||_rq.repair.comment||(_rq.common&&_rq.common.cust)))document.getElementById('repairDraftBadge').hidden=false}catch(e){}</script><div id="draftBox"></div></section>
+<section id="v1"><div class="formSearch"><input id="formQ" type="search" placeholder="🔍 様式名で検索（例：モールド、Moxi）" autocomplete="off"><div id="formQRes" class="list" hidden></div><p id="formQNone" class="note" style="text-align:center" hidden>該当する様式がありません</p></div><p class="note" style="text-align:center;margin-top:20px">メーカーを選んでください（全<span id="formCount"></span>様式）</p><div class="tiles" id="tiles"></div><div class="tiles" style="margin-top:0"><a class="tile" href="./repair/index.html?form=repair" style="text-decoration:none;display:block;background:#0a4630"><b>🔧 修理依頼書</b><span>自動入力・2026年11月版（2611）<i id="repairDraftBadge" hidden style="font-style:normal;font-size:11px;font-weight:700;color:#7a5b00;background:#ffefc2;border:1px solid #e3c878;border-radius:999px;padding:1px 8px;margin-left:6px;white-space:nowrap">下書きあり</i></span></a><a class="tile" href="./repair/index.html?form=loss" style="text-decoration:none;display:block;background:#1d4e89"><b>📄 紛失保証注文書</b><span>自動入力</span></a></div><script>try{var _rq=JSON.parse(localStorage.getItem('njh_req_v1')||'null');if(_rq&&_rq.repair&&((_rq.repair.kinds||[]).length||(_rq.repair.syms||[]).length||_rq.repair.comment||(_rq.common&&_rq.common.cust)))document.getElementById('repairDraftBadge').hidden=false}catch(e){}</script><div id="draftBox"></div></section>
 <section id="v2" hidden><div class="formSearch"><input id="formQ2" type="search" placeholder="🔍 このメーカーの様式を絞り込み（例：モールド、Moxi）" autocomplete="off"><p id="formQ2None" class="note" style="text-align:center" hidden>該当する様式がありません</p></div><div class="list" id="list"></div></section>
 <section id="v3" hidden><div class="wrap">
 <div id="form">
@@ -136,7 +136,7 @@ main{padding-bottom:330px}
 <label class="f">縦 <span id="dyv">0</span></label><input type="range" id="dy" min="-8" max="8" step="0.5" value="0"></details></fieldset>
 </div>
 <div class="pv">
-<div class="bar"><button class="btn" id="bPrint">印刷 / FAX</button><button class="btn" id="bMail">メールで送る</button><button class="btn" id="bSharePdf" style="background:#06c755">PDFを送る（LINEなど）</button><button class="btn s" id="bPdf">PDF保存</button><button class="btn s" id="bXlsx" style="background:#217346;color:#fff" hidden>Excelで出力（イヤモールド）</button><button class="btn s" id="bPng">画像保存</button><button class="btn s" id="bDraftSave" style="background:#fff7e6;border-color:#b45309;color:#92400e;font-weight:700">💾 下書きを保存</button><button class="btn s" id="bClr">入力をクリア</button><button class="btn s" id="bHist">📋 注文履歴</button><button class="btn s" id="bForms" style="background:#e8f3ee;border-color:#0e6b47;color:#0a4630;font-weight:700">📄 他の様式を開く</button><button class="btn" id="bNew" style="background:#7c3aed">新規で注文</button><button class="btn" id="bBoth" disabled style="background:#2b6cb0;width:100%;margin-top:8px">補聴器と備品の注文を送る（PDFまとめて）</button><p id="bothHint" style="width:100%;margin:6px 0 0;font-size:12px;color:#b45309;line-height:1.5"></p><button class="btn" id="bMold" disabled style="background:#b45309;width:100%;margin-top:8px">補聴器とモールドの注文を送る（PDFまとめて）</button><p id="moldHint" style="width:100%;margin:6px 0 0;font-size:12px;color:#b45309;line-height:1.5"></p></div>
+<div class="bar"><button class="btn" id="bPrint">印刷 / FAX</button><button class="btn" id="bMail">メールで送る</button><button class="btn" id="bSharePdf" style="background:#06c755">PDFを送る（LINEなど）</button><button class="btn s" id="bPdf">PDF保存</button><button class="btn s" id="bXlsx" style="background:#217346;color:#fff" hidden>Excelで出力（イヤモールド）</button><button class="btn s" id="bPng">画像保存</button><button class="btn s" id="bDraftSave" style="background:#fff7e6;border-color:#b45309;color:#92400e;font-weight:700">💾 下書きを保存</button><button class="btn s" id="bClr">入力をクリア</button><button class="btn s" id="bHist">📋 注文履歴</button><button class="btn" id="bNew" style="background:#7c3aed">新規で注文</button><button class="btn" id="bBoth" disabled style="background:#2b6cb0;width:100%;margin-top:8px">補聴器と備品の注文を送る（PDFまとめて）</button><p id="bothHint" style="width:100%;margin:6px 0 0;font-size:12px;color:#b45309;line-height:1.5"></p><button class="btn" id="bMold" disabled style="background:#b45309;width:100%;margin-top:8px">補聴器とモールドの注文を送る（PDFまとめて）</button><p id="moldHint" style="width:100%;margin:6px 0 0;font-size:12px;color:#b45309;line-height:1.5"></p></div>
 <div id="warns"></div>
 <canvas id="cv" aria-label="ご注文書プレビュー"></canvas>
 <div id="selSum" hidden></div>
@@ -206,10 +206,11 @@ const FONT='"Hiragino Sans","Yu Gothic","Noto Sans JP","Meiryo",sans-serif',S2=2
 const $=id=>document.getElementById(id);
 const BR={Beltone:['bel','ベルトーン','#00528c'],Unitron:['uni','ユニトロン','#0a8f48'],Other:['oth','その他','#b26a00']};
 const FAXL=[['広島','082-263-8614'],['東京','03-3269-4633'],['名古屋','052-202-8135'],['大阪','06-6327-4001'],['福岡','092-473-4135'],['札幌','011-709-8233'],['仙台','022-215-3734'],['松山','089-970-6677'],['熊本','096-371-4134'],['鹿児島','099-252-0232']];
-$('faxTo').innerHTML=FAXL.map(b=>`<option value="${b[1]}">${b[0]}　${b[1]}</option>`).join('');
+$('faxTo').innerHTML='<option value="">-- FAX送信先（拠点）を選択 --</option>'+FAXL.map(b=>`<option value="${b[1]}">${b[0]}　${b[1]}</option>`).join('');
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const KEEP=['shop','contact','tel','fax','mailTo','faxTo','dx','dy'],TXT=['orderDate','wishDate','shop','contact','tel','fax','kana','name','age','note','mailTo','faxTo','dx','dy'];
 KEEP.forEach(k=>{const v=ls.get('njh_'+k);if(v!==null)$(k).value=v});
+if(!ls.get('njh_faxTo'))$('faxTo').value=''; // 初回は未選択（誤送信防止）。2回目以降は前回選択を復元
 /* 顧客管理(../customer.html)からの引き継ぎ */
 let PRE=null;(function(){try{const q=new URLSearchParams(location.search);if(!q.has('cust')&&!q.has('shop'))return;
 const m={shop:'shop',staff:'contact',tel:'tel',fax:'fax'};Object.keys(m).forEach(k=>{if(q.get(k)){$(m[k]).value=q.get(k);ls.set('njh_'+m[k],q.get(k))}});
@@ -219,6 +220,7 @@ function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 let FM=null,ST={},IMG=null,ready=false;let LASTEX='';let draftSuppressed=false;
 const cv=$('cv'),cx=cv.getContext('2d');
 /* ---------- routing ---------- */
+$('formCount').textContent=FORMS.length;
 $('tiles').innerHTML=Object.entries(BR).map(([n,[c,j]])=>`<button class="tile ${c}" data-b="${n}"><b>${n}</b><span>${j}・${FORMS.filter(f=>f.brand===n).length}様式</span></button>`).join('');
 $('tiles').onclick=e=>{const b=e.target.closest('[data-b]');if(b)location.hash='brand-'+b.dataset.b.toLowerCase()};
 $('list').onclick=e=>{const b=e.target.closest('[data-f]');if(b)location.hash='form-'+b.dataset.f};
@@ -487,7 +489,7 @@ function upd(){if(!FM)return;{const hC=FM.groups.some(g=>g.id==='color'),hS=FM.g
  if(FM.groups.some(g=>g.id==='earsel')&&(ST.earsel==='R'||ST.earsel==='L')){const off=ST.earsel==='R'?'L':'R';FM.groups.forEach(g=>{if((g.t==='ear'||g.t==='txt')&&ST[g.id+off])ST[g.id+off]=''});document.querySelectorAll('#groups .ear').forEach(el=>{const isL=el.classList.contains('l');const dim=(off==='L')===isL;el.style.opacity=dim?'.35':'';el.style.pointerEvents=dim?'none':''})}else if(FM.groups.some(g=>g.id==='earsel')){document.querySelectorAll('#groups .ear').forEach(el=>{el.style.opacity='';el.style.pointerEvents=''})}
 
  FM.groups.forEach(g=>{if(g.auto&&showG(g)){ST[g.id+'R']=g.auto;ST[g.id+'L']=g.auto}});
- const w=[];if(!$('shop').value)w.push('貴店名');if(!$('name').value)w.push('お客様名');
+ const w=[];if(!$('shop').value)w.push('貴店名');if(!$('name').value)w.push('お客様名');if(!$('faxTo').value)w.push('FAX送信先');
  FM.groups.forEach(g=>{if(!showG(g)||!g.req||g.auto)return;const ok=g.t==='ear'?(EA(ST[g.id+'R']).length||EA(ST[g.id+'L']).length):g.t==='multi'?(ST[g.id]||[]).length:ST[g.id];if(!ok)w.push(g.title.replace(/^[①②③] /,''))});
  if(FM.audio||FM.autab){const au=ST.au||{};const hasAu=['R','L'].some(e=>au[e]&&Object.values(au[e]).some(v=>v!==''&&v!=null));if(!hasAu)w.push('気導オージオグラム')}
  const mold=FM.groups.some(g=>showG(g)&&(g.t==='ear'?[...EA(ST[g.id+'R']),...EA(ST[g.id+'L'])]:[ST[g.id]]).some(v=>v&&MOLD.test(v)&&(g.id==='tip'||g.id==='tipSlim'||g.id==='rcv'||g.id==='rn')));
@@ -663,6 +665,7 @@ $('bPng').onclick=()=>{
 };
 $('bPrint').onclick=()=>{
   if(!ensureDrawn())return;
+  if(!$('faxTo').value&&!confirm('FAX送信先（NJHの拠点）が未選択です。このまま印刷しますか？'))return;
   try{let st=null;if(FM&&FM.id==='ear_mold'){st=document.createElement('style');st.textContent='@media print{@page{size:A5;margin:0}.pv canvas{width:148mm;height:210mm}}';document.head.appendChild(st)}window.print();if(st)setTimeout(()=>st.remove(),1000)}catch(e){}
   markSent();
   toast('印刷画面が開かない場合は「PDF保存」からお使いください')
@@ -950,7 +953,7 @@ function startNewOrder(){
   if(!confirm('店名だけを残して新しい注文を始めます。現在の入力は保存済みのため、後から戻れます。'))return;
   const shop=$('shop').value||'';
   ['contact','tel','fax','mailTo'].forEach(k=>{$(k).value='';ls.set('njh_'+k,'')});
-  $('faxTo').value=FAXL[0][1];ls.set('njh_faxTo',FAXL[0][1]);
+  // FAX送信先は前回選んだ拠点を残す（広島固定に戻さない）
    try{sessionStorage.setItem('njh_new_order_v1','1');ls.set('njh_shop',shop);ls.set('njh_ha_draft_v1','');ls.removeItem('njh_ha_current_form_v1');sessionStorage.removeItem('njh_mold_from');sessionStorage.removeItem('njh_mold_carry')}catch(e){}
  idbDel('ha_pdf').catch(()=>{});idbDel('mold_pdf').catch(()=>{});idbDel('emold_pdf').catch(()=>{});
   draftSuppressed=true;location.hash='';
@@ -958,7 +961,7 @@ function startNewOrder(){
 $('bNew').onclick=startNewOrder;
 $('topNew').onclick=startNewOrder;
 const goForms=()=>{if(!FM){location.hash='';return}saveHaDraft();location.hash='brand-'+FM.brand.toLowerCase()};
-$('bForms').onclick=goForms;$('bFormsTop').onclick=goForms;
+$('bFormsTop').onclick=goForms;
 $('bHist').onclick=()=>{
   const a=sentOrders();
   const escH=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

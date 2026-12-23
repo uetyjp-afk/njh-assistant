@@ -1,9 +1,10 @@
 // Service Worker for NJHチャットボット注文書
-const CACHE_NAME = 'njh-assist-v86';
+const CACHE_NAME = 'njh-assist-v87';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './data/links.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png'

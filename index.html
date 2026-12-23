@@ -986,7 +986,7 @@ img,canvas,table{max-width:100%}
         <a class="quick-card quick-order" href="./order/index.html" id="quickHaOrder">
             <span class="q-ico">✍️</span>
             <b>補聴器の注文書を作成</b>
-            <small id="quickHaSub">Beltone / Unitron 全14様式<br>入力 → PDF・FAX・メール</small>
+            <small id="quickHaSub">Beltone / Unitron 全23様式<br>入力 → PDF・FAX・メール</small>
         </a>
         <button type="button" class="quick-card quick-parts" id="quickCart">
             <span class="q-ico">🛒</span>
@@ -1000,6 +1000,11 @@ img,canvas,table{max-width:100%}
         </button>
     </div>
 
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px">
+        <a href="./order/index.html" style="flex:1;min-width:140px;text-align:center;background:#e8f3ee;border:2px solid #0e6b47;color:#0a4630;font-weight:700;padding:10px;border-radius:10px;text-decoration:none">📄 注文書（様式一覧）</a>
+        <a href="./order/repair/index.html?form=repair" style="flex:1;min-width:140px;text-align:center;background:#fff;border:2px solid #1d4e89;color:#1d4e89;font-weight:700;padding:10px;border-radius:10px;text-decoration:none">🔧 修理依頼書</a>
+        <a href="./order/repair/index.html?form=loss" style="flex:1;min-width:140px;text-align:center;background:#fff;border:2px solid #1d4e89;color:#1d4e89;font-weight:700;padding:10px;border-radius:10px;text-decoration:none">📄 紛失保証注文書</a>
+    </div>
     <!-- NJH_NOTICES: 販売店ページのお知らせ（自動更新対象。新しいお知らせが出たらこのブロックを差し替える） -->
     <div style="margin:20px 0 26px;background:#fff;border:1px solid #e7e4da;border-radius:16px;box-shadow:0 6px 18px rgba(24,50,38,.06);padding:14px 16px">
         <div style="font-weight:800;margin-bottom:8px">📢 お知らせ <span style="font-weight:400;font-size:12px;color:#8a97a5">NJH販売店ページより</span></div>
@@ -1145,6 +1150,15 @@ img,canvas,table{max-width:100%}
                 <div id="histList"></div>
             </details>
 
+            <details class="hist-box" id="bkBox">
+                <summary style="cursor:pointer;font-weight:600;color:var(--primary-light)">💾 バックアップ（書き出し／読み込み）</summary>
+                <p class="bat-hint">店舗情報・よく使うパーツ・注文履歴・修理／紛失依頼の履歴をJSONファイルに書き出します。端末変更のときは、新しい端末で読み込んでください。</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
+                    <button type="button" id="bkExport" style="flex:1;min-width:140px;padding:11px;border-radius:9px;border:1.5px solid #0e6b47;background:#e8f3ee;color:#0a4630;font-weight:700;cursor:pointer">⬇ バックアップを書き出す</button>
+                    <button type="button" id="bkImport" style="flex:1;min-width:140px;padding:11px;border-radius:9px;border:1.5px solid #1d4e89;background:#fff;color:#1d4e89;font-weight:700;cursor:pointer">⬆ バックアップを読み込む</button>
+                    <input type="file" id="bkFile" accept=".json,application/json" hidden>
+                </div>
+            </details>
             <div class="bat-box">
                 <h3 class="bat-title">🔋 空気電池（銘柄ごとに箱数を入力）</h3>
                 <p class="bat-hint">サイズごとに銘柄と箱数を入力してください（▲▼は5箱ずつ増減します）。同じサイズで銘柄を分けるときは「＋銘柄を追加」を押してください。</p>
@@ -1228,6 +1242,7 @@ img,canvas,table{max-width:100%}
 </div>
 <div id="cartToast" role="status" aria-live="polite"></div>
 
+<script src="./data/links.js"></script>
 <script>
     const BASE = "https://www.njha.co.jp";
     const faqData = {
@@ -1275,28 +1290,28 @@ img,canvas,table{max-width:100%}
             "q1": {
                 text: "補聴器オーダーシート (PDF / Excel)",
                 answer: `<div class="note">最新版（2026年4月更新）</div>
-                    <a href="${BASE}/uploads/202604_%E3%82%AA%E3%83%BC%E3%83%80%E3%83%BC%E3%82%B7%E3%83%BC%E3%83%88_2.pdf" target="_blank" rel="noopener">補聴器オーダーシート (PDF)</a>
-                    <a href="${BASE}/uploads/202604_ordersheet.xlsx" target="_blank" rel="noopener">補聴器オーダーシート (Excel)</a>`
+                    <a href="${NJH_LINKS.f_202604_e3_82_aa_e3_83_bc_e3_83_80_e3_83_bc_e3_82_b7_e3_83_bc_e3_83_88_2_pdf}" target="_blank" rel="noopener">補聴器オーダーシート (PDF)</a>
+                    <a href="${NJH_LINKS.f_202604_ordersheet_xlsx}" target="_blank" rel="noopener">補聴器オーダーシート (Excel)</a>`
             },
             "q2": {
                 text: "Beltone 充電式オーダーメイド注文書",
-                answer: `<a href="${BASE}/uploads/202503_Beltone_order.pdf" target="_blank" rel="noopener">Beltone 充電式オーダーメイド注文書 (PDF)</a>
+                answer: `<a href="${NJH_LINKS.f_202503_beltone_order_pdf}" target="_blank" rel="noopener">Beltone 充電式オーダーメイド注文書 (PDF)</a>
                     <a class="in-app" href="./order/index.html#form-beltone_custom">📱 アプリで入力して作成（Beltone 充電式オーダーメイド）</a>`
             },
             "q3": {
                 text: "Unitron 充電式オーダーメイド注文書",
-                answer: `<a href="${BASE}/uploads/202604_InseraS-R.pdf" target="_blank" rel="noopener">Unitron 充電式オーダーメイド注文書 (PDF)</a>
+                answer: `<a href="${NJH_LINKS.f_202604_inseras_r_pdf}" target="_blank" rel="noopener">Unitron 充電式オーダーメイド注文書 (PDF)</a>
                     <a class="in-app" href="./order/index.html#form-insera_sr">📱 アプリで入力して作成（Insera Smile R）</a>`
             },
             "q4": {
                 text: "イヤーモールド注文書 (PDF / Excel)",
-                answer: `<a href="${BASE}/uploads/%E3%83%9B%E3%83%BC%E3%83%A0%E3%83%9A%E3%83%BC%E3%82%B8_%E3%82%A4%E3%83%A4%E3%83%BC%E3%83%A2%E3%83%BC%E3%83%AB%E3%83%89%E6%B3%A8%E6%96%87%E6%9B%B8.pdf" target="_blank" rel="noopener">イヤーモールド注文書 (PDF)</a>
+                answer: `<a href="${NJH_LINKS.e3_83_9b_e3_83_bc_e3_83_a0_e3_83_9a_e3_83_bc_e3_82_b8_e3_82_a4_e3_83_a4_e3_83_bc_e3_83_a2_e3_83_bc_e3_83_ab_e3_83_89_e6_b3_a8_e6_96_87_e6_9b_b8_pdf}" target="_blank" rel="noopener">イヤーモールド注文書 (PDF)</a>
                     <a href="./order/202610_earmold_ordersheet.xlsx" target="_blank" rel="noopener">イヤーモールド注文書 (Excel)</a>`
             },
             "q5": {
                 text: "RICモールド注文書 (Beltone / Unitron)",
-                answer: `<a href="${BASE}/uploads/202511_bel_mold.pdf" target="_blank" rel="noopener">Beltone RICモールド注文書</a>
-                    <a href="${BASE}/uploads/202602_uni_mold.pdf" target="_blank" rel="noopener">Unitron RICモールド注文書</a>
+                answer: `<a href="${NJH_LINKS.f_202511_bel_mold_pdf}" target="_blank" rel="noopener">Beltone RICモールド注文書</a>
+                    <a href="${NJH_LINKS.f_202602_uni_mold_pdf}" target="_blank" rel="noopener">Unitron RICモールド注文書</a>
                     <a class="in-app" href="./order/index.html#form-bel_mold">📱 アプリで入力して作成（Beltone RICモールド）</a>
                     <a class="in-app" href="./order/index.html#form-uni_mold">📱 アプリで入力して作成（Unitron RICモールド）</a>`
             }
@@ -1306,30 +1321,30 @@ img,canvas,table{max-width:100%}
                 text: "Beltone 耳かけ型注文書",
                 answer: `<div class="note">対象機種をクリックしてください</div>
                     <a class="in-app" href="./order/index.html#brand-beltone">📱 アプリで入力して作成（Beltone 全9様式）</a>
-                    <a href="${BASE}/uploads/202508_Beltone_Envision_62s_64.pdf" target="_blank" rel="noopener">Beltone Envision RIC 注文書</a>
-                    <a href="${BASE}/uploads/202609_Beltone_Commence_62_64.pdf" target="_blank" rel="noopener">Beltone Commence RIC 注文書</a>
-                    <a href="${BASE}/uploads/202503_Beltone_Serene_62_63.pdf" target="_blank" rel="noopener">Beltone Serene RIC 注文書</a>
-                    <a href="${BASE}/uploads/202503_Beltone_Serene_BTE.pdf" target="_blank" rel="noopener">Beltone Serene BTE 注文書</a>
-                    <a href="${BASE}/uploads/202405_Beltone_Serene_Cros.pdf" target="_blank" rel="noopener">Beltone Serene CROS 注文書</a>
-                    <a href="${BASE}/uploads/202310_Beltone_Achieve_mini+_nonUP_umekomi_01.pdf" target="_blank" rel="noopener">Beltone Achieve RIC 注文書</a>
-                    <a href="${BASE}/uploads/202412_Beltone_Achieve_BTE.pdf" target="_blank" rel="noopener">Beltone Achieve BTE 注文書</a>
-                    <a href="${BASE}/uploads/202412_Beltone_Rely_RIC.pdf" target="_blank" rel="noopener">Beltone Rely RIC 注文書</a>
-                    <a href="${BASE}/uploads/123_202601_Beltone_Rely_BTE.pdf" target="_blank" rel="noopener">Beltone Rely BTE 注文書</a>
-                    <a href="${BASE}/uploads/202412_Beltone_AmazeBTE.pdf" target="_blank" rel="noopener">Beltone Amaze BTE 注文書</a>
-                    <a href="${BASE}/uploads/%E3%83%96%E3%83%BC%E3%82%B9%E3%83%88%E3%83%9E%E3%83%83%E3%82%AF%E3%82%B9S.pdf" target="_blank" rel="noopener">Beltone Boost Max S 注文書</a>
-                    <a href="${BASE}/uploads/202412_Beltone_BoostUltra.pdf" target="_blank" rel="noopener">Beltone Boost Ultra 注文書</a>`
+                    <a href="${NJH_LINKS.f_202508_beltone_envision_62s_64_pdf}" target="_blank" rel="noopener">Beltone Envision RIC 注文書</a>
+                    <a href="${NJH_LINKS.f_202609_beltone_commence_62_64_pdf}" target="_blank" rel="noopener">Beltone Commence RIC 注文書</a>
+                    <a href="${NJH_LINKS.f_202503_beltone_serene_62_63_pdf}" target="_blank" rel="noopener">Beltone Serene RIC 注文書</a>
+                    <a href="${NJH_LINKS.f_202503_beltone_serene_bte_pdf}" target="_blank" rel="noopener">Beltone Serene BTE 注文書</a>
+                    <a href="${NJH_LINKS.f_202405_beltone_serene_cros_pdf}" target="_blank" rel="noopener">Beltone Serene CROS 注文書</a>
+                    <a href="${NJH_LINKS.f_202310_beltone_achieve_mini_nonup_umekomi_01_pdf}" target="_blank" rel="noopener">Beltone Achieve RIC 注文書</a>
+                    <a href="${NJH_LINKS.f_202412_beltone_achieve_bte_pdf}" target="_blank" rel="noopener">Beltone Achieve BTE 注文書</a>
+                    <a href="${NJH_LINKS.f_202412_beltone_rely_ric_pdf}" target="_blank" rel="noopener">Beltone Rely RIC 注文書</a>
+                    <a href="${NJH_LINKS.f_123_202601_beltone_rely_bte_pdf}" target="_blank" rel="noopener">Beltone Rely BTE 注文書</a>
+                    <a href="${NJH_LINKS.f_202412_beltone_amazebte_pdf}" target="_blank" rel="noopener">Beltone Amaze BTE 注文書</a>
+                    <a href="${NJH_LINKS.e3_83_96_e3_83_bc_e3_82_b9_e3_83_88_e3_83_9e_e3_83_83_e3_82_af_e3_82_b9s_pdf}" target="_blank" rel="noopener">Beltone Boost Max S 注文書</a>
+                    <a href="${NJH_LINKS.f_202412_beltone_boostultra_pdf}" target="_blank" rel="noopener">Beltone Boost Ultra 注文書</a>`
             },
             "q2": {
                 text: "Unitron 耳かけ型注文書",
                 answer: `<div class="note">対象機種をクリックしてください</div>
                     <a class="in-app" href="./order/index.html#brand-unitron">📱 アプリで入力して作成（Unitron 全5様式）</a>
-                    <a href="${BASE}/uploads/202604_Moxi_S-R.pdf" target="_blank" rel="noopener">Unitron Moxi Smile RIC 注文書</a>
-                    <a href="${BASE}/uploads/202603_Ativo.pdf" target="_blank" rel="noopener">Unitron Ativo 注文書</a>
-                    <a href="${BASE}/uploads/202603_Moxi%20V-R_312_RS.pdf" target="_blank" rel="noopener">Unitron Moxi Vivante RIC 注文書</a>
-                    <a href="${BASE}/uploads/202405_Stride_V_PR.pdf" target="_blank" rel="noopener">Unitron Stride Vivante PR 注文書</a>
-                    <a href="${BASE}/uploads/202510_Stride_V_SP_UP.pdf" target="_blank" rel="noopener">Unitron Stride Vivante SP/UP 注文書</a>
-                    <a href="${BASE}/uploads/202603_Moxi%20B-R_312.pdf" target="_blank" rel="noopener">Unitron Moxi Blu RIC 注文書</a>
-                    <a href="${BASE}/uploads/202506_Welfare.pdf" target="_blank" rel="noopener">総合支援法補聴器 注文書</a>`
+                    <a href="${NJH_LINKS.f_202604_moxi_s_r_pdf}" target="_blank" rel="noopener">Unitron Moxi Smile RIC 注文書</a>
+                    <a href="${NJH_LINKS.f_202603_ativo_pdf}" target="_blank" rel="noopener">Unitron Ativo 注文書</a>
+                    <a href="${NJH_LINKS.f_202603_moxi_20v_r_312_rs_pdf}" target="_blank" rel="noopener">Unitron Moxi Vivante RIC 注文書</a>
+                    <a href="${NJH_LINKS.f_202405_stride_v_pr_pdf}" target="_blank" rel="noopener">Unitron Stride Vivante PR 注文書</a>
+                    <a href="${NJH_LINKS.f_202510_stride_v_sp_up_pdf}" target="_blank" rel="noopener">Unitron Stride Vivante SP/UP 注文書</a>
+                    <a href="${NJH_LINKS.f_202603_moxi_20b_r_312_pdf}" target="_blank" rel="noopener">Unitron Moxi Blu RIC 注文書</a>
+                    <a href="${NJH_LINKS.f_202506_welfare_pdf}" target="_blank" rel="noopener">総合支援法補聴器 注文書</a>`
             }
         },
         "repair": {
@@ -1338,171 +1353,171 @@ img,canvas,table{max-width:100%}
                 answer: `<div class="note">修理依頼書は2026年11月版（2611）です。アプリで入力して作成できます</div>
                     <a class="in-app" href="./order/repair/index.html?form=repair">📱 アプリで入力して作成（修理依頼書）</a>
                     <a href="./order/repair/repair2611.pdf" target="_blank" rel="noopener">補聴器 修理依頼書（白紙PDF・2611版）</a>
-                    <a href="${BASE}/uploads/_10.pdf" target="_blank" rel="noopener">オーダーメイド再作依頼書</a>`
+                    <a href="${NJH_LINKS.f_10_pdf}" target="_blank" rel="noopener">オーダーメイド再作依頼書</a>`
             },
             "q2": {
                 text: "安心ほしょう / 紛失保証 注文書",
-                answer: `<a href="${BASE}/uploads/202604_%E5%AE%89%E5%BF%83%E3%81%BB%E3%81%97%E3%82%87%E3%81%86%E6%B3%A8%E6%96%87%E6%9B%B8.pdf" target="_blank" rel="noopener">安心ほしょう注文書</a>
+                answer: `<a href="${NJH_LINKS.f_202604_e5_ae_89_e5_bf_83_e3_81_bb_e3_81_97_e3_82_87_e3_81_86_e6_b3_a8_e6_96_87_e6_9b_b8_pdf}" target="_blank" rel="noopener">安心ほしょう注文書</a>
                     <a class="in-app" href="./order/repair/index.html?form=loss">📱 アプリで入力して作成（紛失保証注文書）</a>
-                    <a href="${BASE}/uploads/20241015_funshitsuhoshou_order.pdf" target="_blank" rel="noopener">補聴器紛失保証専用注文書</a>`
+                    <a href="${NJH_LINKS.f_20241015_funshitsuhoshou_order_pdf}" target="_blank" rel="noopener">補聴器紛失保証専用注文書</a>`
             }
         },
         "catalog": {
             "q1": {
                 text: "Beltone / Unitron 総合カタログ",
                 answer: `<div class="note">最新版を掲載しています</div>
-                    <a href="${BASE}/uploads/NJH_beltone%E7%B7%8F%E3%82%AB%E3%82%BF01.202610.pdf" target="_blank" rel="noopener">Beltone 総合カタログ (2026.10)</a>
-                    <a href="${BASE}/uploads/%E3%80%90%E6%8E%B2%E8%BC%89%E7%94%A8%E3%80%91NJH_Unitron%E7%B7%8F%E3%82%AB%E3%82%BF_202611.pdf" target="_blank" rel="noopener">Unitron 総合カタログ</a>`
+                    <a href="${NJH_LINKS.njh_beltone_e7_b7_8f_e3_82_ab_e3_82_bf01_202610_pdf}" target="_blank" rel="noopener">Beltone 総合カタログ (2026.10)</a>
+                    <a href="${NJH_LINKS.e3_80_90_e6_8e_b2_e8_bc_89_e7_94_a8_e3_80_91njh_unitron_e7_b7_8f_e3_82_ab_e3_82_bf_202611_pdf}" target="_blank" rel="noopener">Unitron 総合カタログ</a>`
             },
             "q2": {
                 text: "アクセサリーパーツ / 総合支援法カタログ",
-                answer: `<a href="${BASE}/uploads/2026_%E3%83%91%E3%83%BC%E3%83%84%E3%82%AB%E3%82%BF%E3%83%AD%E3%82%B0-%E5%9C%A7%E7%B8%AE%C2%A0(2)_1.pdf" target="_blank" rel="noopener">アクセサリーパーツカタログ</a>
-                    <a href="${BASE}/uploads/2026%E5%B9%B45%E6%9C%88_%E3%83%91%E3%83%BC%E3%83%84%E3%82%AB%E3%82%BF%E3%83%AD%E3%82%B0%E3%80%90%E4%B8%8A%E4%BB%A3%E3%80%91%20.pdf" target="_blank" rel="noopener">開けないときはこちら（金額のみ版）</a>
-                    <a href="${BASE}/uploads/%E7%A6%8F%E7%A5%89%E3%82%AB%E3%82%BF%E3%83%AD%E3%82%B0_202605.pdf" target="_blank" rel="noopener">補聴器総合支援法 カタログ</a>`
+                answer: `<a href="${NJH_LINKS.f_2026_e3_83_91_e3_83_bc_e3_83_84_e3_82_ab_e3_82_bf_e3_83_ad_e3_82_b0_e5_9c_a7_e7_b8_ae_c2_a0_2_1_pdf}" target="_blank" rel="noopener">アクセサリーパーツカタログ</a>
+                    <a href="${NJH_LINKS.f_2026_e5_b9_b45_e6_9c_88_e3_83_91_e3_83_bc_e3_83_84_e3_82_ab_e3_82_bf_e3_83_ad_e3_82_b0_e3_80_90_e4_b8_8a_e4_bb_a3_e3_80_91_20_pdf}" target="_blank" rel="noopener">開けないときはこちら（金額のみ版）</a>
+                    <a href="${NJH_LINKS.e7_a6_8f_e7_a5_89_e3_82_ab_e3_82_bf_e3_83_ad_e3_82_b0_202605_pdf}" target="_blank" rel="noopener">補聴器総合支援法 カタログ</a>`
             }
         },
         "manual": {
             "q1": {
                 text: "タイプ別 かんたんガイド（お客様お渡し用）",
                 answer: `<div class="note">お客様にお渡しする印刷用データです</div>
-                    <a href="${BASE}/uploads/RIC%E7%94%A8%E3%81%8B%E3%82%93%E3%81%9F%E3%82%93%E3%82%AC%E3%82%A4%E3%83%89_1.pdf" target="_blank" rel="noopener">RIC用 かんたんガイド</a>
-                    <a href="${BASE}/uploads/BTE%E7%94%A8%E3%81%8B%E3%82%93%E3%81%9F%E3%82%93%E3%82%AC%E3%82%A4%E3%83%89.pdf" target="_blank" rel="noopener">BTE用 かんたんガイド</a>
-                    <a href="${BASE}/uploads/%E8%80%B3%E3%81%82%E3%81%AA%E5%9E%8B%E3%81%8B%E3%82%93%E3%81%9F%E3%82%93%E3%82%AC%E3%82%A4%E3%83%89.pdf" target="_blank" rel="noopener">耳あな用 かんたんガイド</a>`
+                    <a href="${NJH_LINKS.ric_e7_94_a8_e3_81_8b_e3_82_93_e3_81_9f_e3_82_93_e3_82_ac_e3_82_a4_e3_83_89_1_pdf}" target="_blank" rel="noopener">RIC用 かんたんガイド</a>
+                    <a href="${NJH_LINKS.bte_e7_94_a8_e3_81_8b_e3_82_93_e3_81_9f_e3_82_93_e3_82_ac_e3_82_a4_e3_83_89_pdf}" target="_blank" rel="noopener">BTE用 かんたんガイド</a>
+                    <a href="${NJH_LINKS.e8_80_b3_e3_81_82_e3_81_aa_e5_9e_8b_e3_81_8b_e3_82_93_e3_81_9f_e3_82_93_e3_82_ac_e3_82_a4_e3_83_89_pdf}" target="_blank" rel="noopener">耳あな用 かんたんガイド</a>`
             },
             "q2": {
                 text: "機種別 かんたんガイド（Beltone）",
-                answer: `<a href="${BASE}/uploads/202604_BoostMax_S_Kantan_Guide.pdf" target="_blank" rel="noopener">Beltone Boost Max S</a>
-                    <a href="${BASE}/uploads/202508_Envision_Kantan_guide.pdf" target="_blank" rel="noopener">Beltone Envision RIC</a>
-                    <a href="${BASE}/uploads/202508_Commence_kantan_guide.pdf" target="_blank" rel="noopener">Beltone Commence RIC</a>
-                    <a href="${BASE}/uploads/202404_Serene_Kantan_Guide.pdf" target="_blank" rel="noopener">Beltone Serene RIC</a>
-                    <a href="${BASE}/uploads/202310_Achieve_order_Kantan_Guide.pdf" target="_blank" rel="noopener">Beltone Achieve 充電式オーダーメイド</a>
-                    <a href="${BASE}/uploads/202310_Achieve_BTE_Kantan_Guide.pdf" target="_blank" rel="noopener">Beltone Achieve BTE</a>
-                    <a href="${BASE}/uploads/202206_Rely_kantan_guide.pdf" target="_blank" rel="noopener">Beltone Rely RIC</a>
-                    <a href="${BASE}/uploads/202404_Amaze_Plemium_usbc_kantan_guide.pdf" target="_blank" rel="noopener">Beltone Amaze RIC</a>`
+                answer: `<a href="${NJH_LINKS.f_202604_boostmax_s_kantan_guide_pdf}" target="_blank" rel="noopener">Beltone Boost Max S</a>
+                    <a href="${NJH_LINKS.f_202508_envision_kantan_guide_pdf}" target="_blank" rel="noopener">Beltone Envision RIC</a>
+                    <a href="${NJH_LINKS.f_202508_commence_kantan_guide_pdf}" target="_blank" rel="noopener">Beltone Commence RIC</a>
+                    <a href="${NJH_LINKS.f_202404_serene_kantan_guide_pdf}" target="_blank" rel="noopener">Beltone Serene RIC</a>
+                    <a href="${NJH_LINKS.f_202310_achieve_order_kantan_guide_pdf}" target="_blank" rel="noopener">Beltone Achieve 充電式オーダーメイド</a>
+                    <a href="${NJH_LINKS.f_202310_achieve_bte_kantan_guide_pdf}" target="_blank" rel="noopener">Beltone Achieve BTE</a>
+                    <a href="${NJH_LINKS.f_202206_rely_kantan_guide_pdf}" target="_blank" rel="noopener">Beltone Rely RIC</a>
+                    <a href="${NJH_LINKS.f_202404_amaze_plemium_usbc_kantan_guide_pdf}" target="_blank" rel="noopener">Beltone Amaze RIC</a>`
             },
             "q3": {
                 text: "機種別 かんたんガイド（Unitron）",
-                answer: `<a href="${BASE}/uploads/202604_Insera_S-R_Kantan_Guide.pdf" target="_blank" rel="noopener">Unitron Insera Smile R</a>
-                    <a href="${BASE}/uploads/202608_Moxi_Smile_R_chargerGO_kantan_guide.pdf" target="_blank" rel="noopener">Unitron Moxi Smile R (ChargerGo用)</a>
-                    <a href="${BASE}/uploads/202606_Moxi_Smile_R_kantan_guide.pdf" target="_blank" rel="noopener">Unitron Moxi Smile R (蓄電なし)</a>
-                    <a href="${BASE}/uploads/202309_Moxi_Vivante_R_kantan_guide.pdf" target="_blank" rel="noopener">Unitron Moxi Vivante R</a>
-                    <a href="${BASE}/uploads/202309_Moxi_Vivante_RS_kantan_guide.pdf" target="_blank" rel="noopener">Unitron Moxi Vivante RS</a>
-                    <a href="${BASE}/uploads/202412_Moxi_Blu_kantan_guide.pdf" target="_blank" rel="noopener">Unitron Moxi Blu R</a>
-                    <a href="${BASE}/uploads/202404_StridePR_kantan_guide.pdf" target="_blank" rel="noopener">Unitron Stride PR</a>`
+                answer: `<a href="${NJH_LINKS.f_202604_insera_s_r_kantan_guide_pdf}" target="_blank" rel="noopener">Unitron Insera Smile R</a>
+                    <a href="${NJH_LINKS.f_202608_moxi_smile_r_chargergo_kantan_guide_pdf}" target="_blank" rel="noopener">Unitron Moxi Smile R (ChargerGo用)</a>
+                    <a href="${NJH_LINKS.f_202606_moxi_smile_r_kantan_guide_pdf}" target="_blank" rel="noopener">Unitron Moxi Smile R (蓄電なし)</a>
+                    <a href="${NJH_LINKS.f_202309_moxi_vivante_r_kantan_guide_pdf}" target="_blank" rel="noopener">Unitron Moxi Vivante R</a>
+                    <a href="${NJH_LINKS.f_202309_moxi_vivante_rs_kantan_guide_pdf}" target="_blank" rel="noopener">Unitron Moxi Vivante RS</a>
+                    <a href="${NJH_LINKS.f_202412_moxi_blu_kantan_guide_pdf}" target="_blank" rel="noopener">Unitron Moxi Blu R</a>
+                    <a href="${NJH_LINKS.f_202404_stridepr_kantan_guide_pdf}" target="_blank" rel="noopener">Unitron Stride PR</a>`
             }
         },
         "trouble": {
             "q1": {
                 text: "ペアリングに関するQ&A (Beltone / Unitron)",
                 answer: `<div class="note">スマホ接続時のトラブルシューティングです</div>
-                    <a href="${BASE}/uploads/20240919_Beltone%E3%83%9A%E3%82%A2%E3%83%AA%E3%83%B3%E3%82%B0%E3%81%AB%E9%96%A2%E3%81%99%E3%82%8BQ%26A.pdf" target="_blank" rel="noopener">Beltone 携帯・アプリのペアリングQ&A</a>
-                    <a href="${BASE}/uploads/20240917_Unitron%20%E3%83%9A%E3%82%A2%E3%83%AA%E3%83%B3%E3%82%B0%E3%81%AB%E9%96%A2%E3%81%99%E3%82%8BQ%26A.pdf" target="_blank" rel="noopener">Unitron 携帯・アプリのペアリングQ&A</a>
-                    <a href="${BASE}/uploads/2023.05_Bluetooth_Troubleshooting.pdf" target="_blank" rel="noopener">Bluetooth設定のトラブルシューティング</a>`
+                    <a href="${NJH_LINKS.f_20240919_beltone_e3_83_9a_e3_82_a2_e3_83_aa_e3_83_b3_e3_82_b0_e3_81_ab_e9_96_a2_e3_81_99_e3_82_8bq_26a_pdf}" target="_blank" rel="noopener">Beltone 携帯・アプリのペアリングQ&A</a>
+                    <a href="${NJH_LINKS.f_20240917_unitron_20_e3_83_9a_e3_82_a2_e3_83_aa_e3_83_b3_e3_82_b0_e3_81_ab_e9_96_a2_e3_81_99_e3_82_8bq_26a_pdf}" target="_blank" rel="noopener">Unitron 携帯・アプリのペアリングQ&A</a>
+                    <a href="${NJH_LINKS.f_2023_05_bluetooth_troubleshooting_pdf}" target="_blank" rel="noopener">Bluetooth設定のトラブルシューティング</a>`
             },
             "q2": {
                 text: "ケーブル対応表 / 保護回路・フライトモード",
                 answer: `<div class="note">調整時や設定の確認用マニュアルです</div>
-                    <a href="${BASE}/uploads/2024.04_Beltone_Cable.pdf" target="_blank" rel="noopener">Beltone ケーブル対応表</a>
-                    <a href="${BASE}/uploads/2024.04_unitron_cable_1.pdf" target="_blank" rel="noopener">Unitron ケーブル対応表</a>
-                    <a href="${BASE}/uploads/%E3%80%90JUMP%E3%83%BBMove%E3%83%BBBlu%E3%80%91%E4%BF%9D%E8%AD%B7%E5%9B%9E%E8%B7%AF%E3%83%A2%E3%83%BC%E3%83%89%E8%A7%A3%E9%99%A4%E6%96%B9%E6%B3%95.pdf" target="_blank" rel="noopener">Jump・Move・Blu 保護回路モード解除</a>
-                    <a href="${BASE}/uploads/%E3%80%90Vivante%E3%80%91%E4%BF%9D%E8%AD%B7%E5%9B%9E%E8%B7%AF%E3%83%A2%E3%83%BC%E3%83%89%E8%A7%A3%E9%99%A4%E6%96%B9%E6%B3%95.pdf" target="_blank" rel="noopener">Vivante 保護回路モード解除</a>
-                    <a href="${BASE}/uploads/Fright_mode.pdf" target="_blank" rel="noopener">Beltone フライトモード切替について</a>
-                    <a href="${BASE}/uploads/2025.04_Unitron_flightmode.pdf" target="_blank" rel="noopener">Unitron フライトモード切替について</a>`
+                    <a href="${NJH_LINKS.f_2024_04_beltone_cable_pdf}" target="_blank" rel="noopener">Beltone ケーブル対応表</a>
+                    <a href="${NJH_LINKS.f_2024_04_unitron_cable_1_pdf}" target="_blank" rel="noopener">Unitron ケーブル対応表</a>
+                    <a href="${NJH_LINKS.e3_80_90jump_e3_83_bbmove_e3_83_bbblu_e3_80_91_e4_bf_9d_e8_ad_b7_e5_9b_9e_e8_b7_af_e3_83_a2_e3_83_bc_e3_83_89_e8_a7_a3_e9_99_a4_e6_96_b9_e6_b3_95_pdf}" target="_blank" rel="noopener">Jump・Move・Blu 保護回路モード解除</a>
+                    <a href="${NJH_LINKS.e3_80_90vivante_e3_80_91_e4_bf_9d_e8_ad_b7_e5_9b_9e_e8_b7_af_e3_83_a2_e3_83_bc_e3_83_89_e8_a7_a3_e9_99_a4_e6_96_b9_e6_b3_95_pdf}" target="_blank" rel="noopener">Vivante 保護回路モード解除</a>
+                    <a href="${NJH_LINKS.fright_mode_pdf}" target="_blank" rel="noopener">Beltone フライトモード切替について</a>
+                    <a href="${NJH_LINKS.f_2025_04_unitron_flightmode_pdf}" target="_blank" rel="noopener">Unitron フライトモード切替について</a>`
             },
             "q3": {
                 text: "アプリ・ワイヤレスアクセサリー ガイド",
-                answer: `<a href="${BASE}/uploads/2026.07_Correspondence%20table-1.pdf" target="_blank" rel="noopener">Beltone/Unitron ワイヤレス機器対応表</a>
-                    <a href="${BASE}/uploads/202604_HearMax4.pdf" target="_blank" rel="noopener">Beltone HearMax アプリ</a>
-                    <a href="${BASE}/uploads/2021.6HearPlus_guide.pdf" target="_blank" rel="noopener">Beltone HearPlus アプリ</a>
-                    <a href="${BASE}/uploads/2606_RemotePlus542_1.pdf" target="_blank" rel="noopener">Unitron RemotePlus アプリ (インセラスマイル)</a>
-                    <a href="${BASE}/uploads/2602_RemotePlus541_1.pdf" target="_blank" rel="noopener">Unitron RemotePlus アプリ (モクシースマイル以前)</a>
-                    <a href="${BASE}/uploads/202511_Android_RemotePlus.pdf" target="_blank" rel="noopener">Unitron RemotePlus アプリ（Android）</a>`
+                answer: `<a href="${NJH_LINKS.f_2026_07_correspondence_20table_1_pdf}" target="_blank" rel="noopener">Beltone/Unitron ワイヤレス機器対応表</a>
+                    <a href="${NJH_LINKS.f_202604_hearmax4_pdf}" target="_blank" rel="noopener">Beltone HearMax アプリ</a>
+                    <a href="${NJH_LINKS.f_2021_6hearplus_guide_pdf}" target="_blank" rel="noopener">Beltone HearPlus アプリ</a>
+                    <a href="${NJH_LINKS.f_2606_remoteplus542_1_pdf}" target="_blank" rel="noopener">Unitron RemotePlus アプリ (インセラスマイル)</a>
+                    <a href="${NJH_LINKS.f_2602_remoteplus541_1_pdf}" target="_blank" rel="noopener">Unitron RemotePlus アプリ (モクシースマイル以前)</a>
+                    <a href="${NJH_LINKS.f_202511_android_remoteplus_pdf}" target="_blank" rel="noopener">Unitron RemotePlus アプリ（Android）</a>`
             },
             "q4": {
                 text: "フィッティングマニュアル",
                 answer: `<div class="note">NJHホームページ（販売店ページ）のフィッティングマニュアルです</div>
-                    <a href="${BASE}/uploads/2026.09_%E6%9C%80%E6%96%B0%E3%82%BD%E3%83%95%E3%83%88%E6%83%85%E5%A0%B1(NJH%E5%85%AC%E5%BC%8FHP%E7%89%88).pdf" target="_blank" rel="noopener">フィッティングソフト最新情報</a>
-                    <a href="${BASE}/uploads/2024.04_Beltone_Cable.pdf" target="_blank" rel="noopener">Beltone ケーブル対応表</a>
-                    <a href="${BASE}/uploads/2024.04_unitron_cable_1.pdf" target="_blank" rel="noopener">Unitron ケーブル対応表</a>
-                    <a href="${BASE}/uploads/202605_BoostMaxS110.pdf" target="_blank" rel="noopener">Beltone Boost Max Sシリーズ 110番</a>
-                    <a href="${BASE}/uploads/202508_Envision110.pdf" target="_blank" rel="noopener">Beltone Envisionシリーズ 110番</a>
-                    <a href="${BASE}/uploads/202508_Commence110_1.pdf" target="_blank" rel="noopener">Beltone Commenceシリーズ 110番</a>
-                    <a href="${BASE}/uploads/202405_Serene110.pdf" target="_blank" rel="noopener">Beltone Sereneシリーズ 110番</a>
-                    <a href="${BASE}/uploads/202310_Achieve110.pdf" target="_blank" rel="noopener">Beltone Achieveシリーズ 110番</a>
-                    <a href="${BASE}/uploads/202305_Rely110.pdf" target="_blank" rel="noopener">Beltone Relyシリーズ 110番</a>
-                    <a href="${BASE}/uploads/2511_110_Smile.pdf" target="_blank" rel="noopener">Unitron Smileシリーズ 110番</a>
-                    <a href="${BASE}/uploads/202405_Vivante110.pdf" target="_blank" rel="noopener">Unitron Vivanteシリーズ 110番</a>
-                    <a href="${BASE}/uploads/2303_110_Insera_Blu.pdf" target="_blank" rel="noopener">Unitron Bluシリーズ 110番</a>`
+                    <a href="${NJH_LINKS.f_2026_09_e6_9c_80_e6_96_b0_e3_82_bd_e3_83_95_e3_83_88_e6_83_85_e5_a0_b1_njh_e5_85_ac_e5_bc_8fhp_e7_89_88_pdf}" target="_blank" rel="noopener">フィッティングソフト最新情報</a>
+                    <a href="${NJH_LINKS.f_2024_04_beltone_cable_pdf}" target="_blank" rel="noopener">Beltone ケーブル対応表</a>
+                    <a href="${NJH_LINKS.f_2024_04_unitron_cable_1_pdf}" target="_blank" rel="noopener">Unitron ケーブル対応表</a>
+                    <a href="${NJH_LINKS.f_202605_boostmaxs110_pdf}" target="_blank" rel="noopener">Beltone Boost Max Sシリーズ 110番</a>
+                    <a href="${NJH_LINKS.f_202508_envision110_pdf}" target="_blank" rel="noopener">Beltone Envisionシリーズ 110番</a>
+                    <a href="${NJH_LINKS.f_202508_commence110_1_pdf}" target="_blank" rel="noopener">Beltone Commenceシリーズ 110番</a>
+                    <a href="${NJH_LINKS.f_202405_serene110_pdf}" target="_blank" rel="noopener">Beltone Sereneシリーズ 110番</a>
+                    <a href="${NJH_LINKS.f_202310_achieve110_pdf}" target="_blank" rel="noopener">Beltone Achieveシリーズ 110番</a>
+                    <a href="${NJH_LINKS.f_202305_rely110_pdf}" target="_blank" rel="noopener">Beltone Relyシリーズ 110番</a>
+                    <a href="${NJH_LINKS.f_2511_110_smile_pdf}" target="_blank" rel="noopener">Unitron Smileシリーズ 110番</a>
+                    <a href="${NJH_LINKS.f_202405_vivante110_pdf}" target="_blank" rel="noopener">Unitron Vivanteシリーズ 110番</a>
+                    <a href="${NJH_LINKS.f_2303_110_insera_blu_pdf}" target="_blank" rel="noopener">Unitron Bluシリーズ 110番</a>`
             }
         },
         "wireless_guide": {
             "q1": {
                 text: "Beltone/Unitron ワイヤレス機器対応表",
-                answer: `<a href="${BASE}/uploads/2026.07_Correspondence%20table-1.pdf" target="_blank" rel="noopener">Beltone/Unitron ワイヤレス機器対応表</a>`
+                answer: `<a href="${NJH_LINKS.f_2026_07_correspondence_20table_1_pdf}" target="_blank" rel="noopener">Beltone/Unitron ワイヤレス機器対応表</a>`
             },
             "q2": {
                 text: "Beltone HearMax アプリ",
-                answer: `<a href="${BASE}/uploads/202604_HearMax4.pdf" target="_blank" rel="noopener">Beltone HearMax アプリ</a>`
+                answer: `<a href="${NJH_LINKS.f_202604_hearmax4_pdf}" target="_blank" rel="noopener">Beltone HearMax アプリ</a>`
             },
             "q3": {
                 text: "Beltone HearPlus アプリ",
-                answer: `<a href="${BASE}/uploads/2021.6HearPlus_guide.pdf" target="_blank" rel="noopener">Beltone HearPlus アプリ</a>`
+                answer: `<a href="${NJH_LINKS.f_2021_6hearplus_guide_pdf}" target="_blank" rel="noopener">Beltone HearPlus アプリ</a>`
             },
             "q4": {
                 text: "Beltone マルチマイク＋",
-                answer: `<a href="${BASE}/uploads/202603_Guide_multi-mic+.pdf" target="_blank" rel="noopener">Beltone マルチマイク＋</a>`
+                answer: `<a href="${NJH_LINKS.f_202603_guide_multi_mic_pdf}" target="_blank" rel="noopener">Beltone マルチマイク＋</a>`
             },
             "q5": {
                 text: "Beltone TVストリーマー＋",
-                answer: `<a href="${BASE}/uploads/2024.04_Guide_tvstreamer+.pdf" target="_blank" rel="noopener">Beltone TVストリーマー＋</a>`
+                answer: `<a href="${NJH_LINKS.f_2024_04_guide_tvstreamer_pdf}" target="_blank" rel="noopener">Beltone TVストリーマー＋</a>`
             },
             "q6": {
                 text: "Beltone TVリンク2",
-                answer: `<a href="${BASE}/uploads/2023_tvlink2.pdf" target="_blank" rel="noopener">Beltone TVリンク2</a>`
+                answer: `<a href="${NJH_LINKS.f_2023_tvlink2_pdf}" target="_blank" rel="noopener">Beltone TVリンク2</a>`
             },
             "q7": {
                 text: "Beltone リモコン2",
-                answer: `<a href="${BASE}/uploads/201911_RemortControl2.pdf" target="_blank" rel="noopener">Beltone リモコン2</a>`
+                answer: `<a href="${NJH_LINKS.f_201911_remortcontrol2_pdf}" target="_blank" rel="noopener">Beltone リモコン2</a>`
             },
             "q8": {
                 text: "Beltone ミニリモコン",
-                answer: `<a href="${BASE}/uploads/202112_Beltone_Mini_Remocon_All.pdf" target="_blank" rel="noopener">Beltone ミニリモコン</a>`
+                answer: `<a href="${NJH_LINKS.f_202112_beltone_mini_remocon_all_pdf}" target="_blank" rel="noopener">Beltone ミニリモコン</a>`
             },
             "q9": {
                 text: "Beltone フォンリンク2",
-                answer: `<a href="${BASE}/uploads/201911_PhoneLink2.pdf" target="_blank" rel="noopener">Beltone フォンリンク2</a>`
+                answer: `<a href="${NJH_LINKS.f_201911_phonelink2_pdf}" target="_blank" rel="noopener">Beltone フォンリンク2</a>`
             },
             "q10": {
                 text: "Beltone ボイスリンク・プロ",
-                answer: `<a href="${BASE}/uploads/2023_Voicelink_Pro.pdf" target="_blank" rel="noopener">Beltone ボイスリンク・プロ</a>`
+                answer: `<a href="${NJH_LINKS.f_2023_voicelink_pro_pdf}" target="_blank" rel="noopener">Beltone ボイスリンク・プロ</a>`
             },
             "q11": {
                 text: "Beltone ボイスリンク・マイクロ",
-                answer: `<a href="${BASE}/uploads/2023_voicelink_micro.pdf" target="_blank" rel="noopener">Beltone ボイスリンク・マイクロ</a>`
+                answer: `<a href="${NJH_LINKS.f_2023_voicelink_micro_pdf}" target="_blank" rel="noopener">Beltone ボイスリンク・マイクロ</a>`
             },
             "q12": {
                 text: "Unitron RemotePlus アプリ（インセラスマイル）",
-                answer: `<a href="${BASE}/uploads/2606_RemotePlus542_1.pdf" target="_blank" rel="noopener">Unitron RemotePlus アプリ（インセラスマイル）</a>`
+                answer: `<a href="${NJH_LINKS.f_2606_remoteplus542_1_pdf}" target="_blank" rel="noopener">Unitron RemotePlus アプリ（インセラスマイル）</a>`
             },
             "q13": {
                 text: "Unitron RemotePlus アプリ（モクシースマイル以前）",
-                answer: `<a href="${BASE}/uploads/2602_RemotePlus541_1.pdf" target="_blank" rel="noopener">Unitron RemotePlus アプリ（モクシースマイル以前）</a>`
+                answer: `<a href="${NJH_LINKS.f_2602_remoteplus541_1_pdf}" target="_blank" rel="noopener">Unitron RemotePlus アプリ（モクシースマイル以前）</a>`
             },
             "q14": {
                 text: "Unitron RemotePlus アプリ（アンドロイド）",
-                answer: `<a href="${BASE}/uploads/202511_Android_RemotePlus.pdf" target="_blank" rel="noopener">Unitron RemotePlus アプリ（アンドロイド）</a>`
+                answer: `<a href="${NJH_LINKS.f_202511_android_remoteplus_pdf}" target="_blank" rel="noopener">Unitron RemotePlus アプリ（アンドロイド）</a>`
             },
             "q15": {
                 text: "Unitron TVコネクター",
-                answer: `<a href="${BASE}/uploads/2023_09_Unitron_TV_Connector_2.pdf" target="_blank" rel="noopener">Unitron TVコネクター</a>`
+                answer: `<a href="${NJH_LINKS.f_2023_09_unitron_tv_connector_2_pdf}" target="_blank" rel="noopener">Unitron TVコネクター</a>`
             },
             "q16": {
                 text: "Unitron DXリモコン",
-                answer: `<a href="${BASE}/uploads/2023_09_Unitron_RemortControler.pdf" target="_blank" rel="noopener">Unitron DXリモコン</a>`
+                answer: `<a href="${NJH_LINKS.f_2023_09_unitron_remortcontroler_pdf}" target="_blank" rel="noopener">Unitron DXリモコン</a>`
             },
             "q17": {
                 text: "Unitron パートナーマイク",
-                answer: `<a href="${BASE}/uploads/2023_09_Unitron_PertnerMic.pdf" target="_blank" rel="noopener">Unitron パートナーマイク</a>`
+                answer: `<a href="${NJH_LINKS.f_2023_09_unitron_pertnermic_pdf}" target="_blank" rel="noopener">Unitron パートナーマイク</a>`
             }
         }
     };
@@ -2401,6 +2416,40 @@ img,canvas,table{max-width:100%}
         cToast('履歴の内容を注文リストに追加しました');
     }
 
+
+    /* ---- バックアップ書き出し／読み込み（店舗情報・お気に入り・履歴） ---- */
+    const BK_KEYS = ['shop','contact','tel','fax','mailTo','faxTo'];
+    function bkCollect() {
+        const shop = {}; BK_KEYS.forEach(k => shop[k] = cLsGet('njh_' + k) || '');
+        const parse = (k, d) => { try { const v = JSON.parse(cLsGet(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } };
+        return { app: 'njh-assistant', version: 1, exportedAt: new Date().toISOString(), shop,
+                 favs: parse(FAV_KEY, []), hist: parse(HIST_KEY, []),
+                 haOrders: parse('njh_ha_orders_v1', []), reqHist: parse('njh_req_hist_v1', []) };
+    }
+    if (cEl('bkExport')) cEl('bkExport').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(bkCollect(), null, 2)], { type: 'application/json' });
+        const d = new Date(), ds = d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0');
+        cDownload(blob, 'njh-assistant-backup-' + ds + '.json');
+        cToast('バックアップを書き出しました');
+    });
+    if (cEl('bkImport')) cEl('bkImport').addEventListener('click', () => cEl('bkFile').click());
+    if (cEl('bkFile')) cEl('bkFile').addEventListener('change', async e => {
+        const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+        let data; try { data = JSON.parse(await f.text()); } catch (err) { alert('読み込めませんでした（JSONファイルではありません）'); return; }
+        if (!data || data.app !== 'njh-assistant') { alert('このアプリのバックアップファイルではありません'); return; }
+        const n = x => Array.isArray(x) ? x.length : 0;
+        if (!confirm('バックアップを読み込みますか？\n店舗情報：' + ((data.shop && data.shop.shop) || '（なし）') +
+            '\nよく使うパーツ：' + n(data.favs) + '件／注文履歴：' + n(data.hist) + '件／補聴器注文履歴：' + n(data.haOrders) + '件／修理・紛失履歴：' + n(data.reqHist) + '件\n現在の内容は自動で退避されます。')) return;
+        cLsSet('njh_backup_stash_v1', JSON.stringify(bkCollect())); // 読み込み前の自動退避
+        BK_KEYS.forEach(k => { if (data.shop && typeof data.shop[k] === 'string') cLsSet('njh_' + k, data.shop[k]); });
+        if (Array.isArray(data.favs)) { favs = data.favs; saveFavs(); }
+        if (Array.isArray(data.hist)) cLsSet(HIST_KEY, JSON.stringify(data.hist.slice(0, 10)));
+        if (Array.isArray(data.haOrders)) cLsSet('njh_ha_orders_v1', JSON.stringify(data.haOrders.slice(0, 30)));
+        if (Array.isArray(data.reqHist)) cLsSet('njh_req_hist_v1', JSON.stringify(data.reqHist.slice(0, 20)));
+        syncShopFields(); renderFavs(); renderHist();
+        cToast('バックアップを読み込みました');
+    });
+
     /* ---- 送り方を選ぶ（共有メニューにアプリが出ない端末向け） ---- */
     function manualSend(files, sub, body, to) {
         return new Promise(res => {
@@ -2582,7 +2631,7 @@ img,canvas,table{max-width:100%}
     });
 
     /* ---- 貴店情報フォーム ---- */
-    cEl('cFaxTo').innerHTML = FAX_LIST.map(b => `<option value="${b[1]}">${b[0]}　${b[1]}</option>`).join('');
+    cEl('cFaxTo').innerHTML = '<option value="">-- FAX送信先（拠点）を選択 --</option>' + FAX_LIST.map(b => `<option value="${b[1]}">${b[0]}　${b[1]}</option>`).join('');
     const SHOP_KEYS = { cShop: 'shop', cContact: 'contact', cTel: 'tel', cFax: 'fax', cMailTo: 'mailTo', cFaxTo: 'faxTo' };
     Object.entries(SHOP_KEYS).forEach(([id, k]) => {
         const v = cLsGet('njh_' + k);
@@ -2590,6 +2639,7 @@ img,canvas,table{max-width:100%}
         cEl(id).addEventListener('input', () => cLsSet('njh_' + k, cEl(id).value));
         cEl(id).addEventListener('change', () => cLsSet('njh_' + k, cEl(id).value));
     });
+    if (!cLsGet('njh_faxTo')) cEl('cFaxTo').value = ''; // 初回は未選択（誤送信防止）。2回目以降は前回選択を復元
     function syncShopFields() {
         Object.entries(SHOP_KEYS).forEach(([id, k]) => {
             const v = cLsGet('njh_' + k), el = cEl(id);
@@ -2831,6 +2881,7 @@ function cFname() {
     function cReady() {
         if (!cartLines().length) { cToast('注文リストが空です'); return false; }
         if (!cEl('cShop').value.trim()) { cToast('貴店名を入力してください'); cEl('cShop').focus(); return false; }
+        if (!cEl('cFaxTo').value) { cToast('FAX送信先（NJHの拠点）を選んでください'); cEl('cFaxTo').focus(); return false; }
         return true;
     }
 
@@ -3152,6 +3203,8 @@ function cFname() {
     }
 
 
+    // 様式数：order/index.html の FORMS.length と一致させる（テストで担保）
+    const FORM_COUNT = 23;
     function updateBackToHa() {
         const a = cEl('backToHa'), g = cEl('haGo'), q = cEl('quickHaOrder');
         // 注文書は様式一覧から始める（前回開いていた様式へ直接飛ばない）。
@@ -3163,7 +3216,7 @@ function cFname() {
         } catch (e) {}
         if (a) a.href = href;
         if (g) { g.href = './order/index.html'; cEl('haGoSub').textContent = '補聴器の注文書を作成します'; }
-        if (q) { q.href = './order/index.html'; const qs = cEl('quickHaSub'); if (qs) qs.innerHTML = 'Beltone / Unitron 全14様式<br>入力 → PDF・FAX・メール'; }
+        if (q) { q.href = './order/index.html'; const qs = cEl('quickHaSub'); if (qs) qs.innerHTML = 'Beltone / Unitron 全' + FORM_COUNT + '様式<br>入力 → PDF・FAX・メール'; }
     }
     updateBackToHa();
     setInterval(() => { updateBackToHa(); loadHaSnap(); }, 2000);
