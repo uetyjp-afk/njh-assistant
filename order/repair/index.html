@@ -88,6 +88,10 @@ const defLoss=()=>({date:today(),serial:'',amount:'',todokePlace:'',todokeTel:''
 let V; try{V=JSON.parse(localStorage.getItem('njh_req_v1')||'null')}catch(e){V=null}
 if(!V||!V.repair||!V.loss||!V.common)V={form:'repair',common:defCommon(),repair:defRepair(),loss:defLoss(),haSel:-1,ear:'B'};
 const save=()=>{try{localStorage.setItem('njh_req_v1',JSON.stringify(V))}catch(e){}};
+const SHOP_SYNC={shop:'njh_shop',staff:'njh_contact',tel:'njh_tel',fax:'njh_fax'};
+function fillShopFromShared(){try{for(const k in SHOP_SYNC){if(!V.common[k]){const v=localStorage.getItem(SHOP_SYNC[k]);if(v)V.common[k]=v}}}catch(e){}}
+function saveShopToShared(k){try{if(SHOP_SYNC[k])localStorage.setItem(SHOP_SYNC[k],V.common[k]||'')}catch(e){}}
+
 const P=new URLSearchParams(location.search);
 let CID=P.get('cid')||'';
 let RID=P.get('rid')||'';
@@ -100,6 +104,7 @@ try{const D=JSON.parse(localStorage.getItem('njhc')||'null');
  if(D){if(!V.common.shop&&D.shop){V.common.shop=D.shop.name||'';V.common.staff=D.shop.staff||'';V.common.tel=D.shop.tel||'';V.common.fax=D.shop.fax||''}
   if(CID){CUST=(D.cs||[]).find(x=>String(x.id)===String(CID))||null;
    if(CUST){HAS=(CUST.ha||[]).filter(h=>h&&(h.buy||(h.R&&h.R.model)||(h.L&&h.L.model)));if(!V.common.cust)V.common.cust=CUST.name||''}}}}catch(e){}
+fillShopFromShared();
 if(V.haSel<0||V.haSel>=HAS.length)V.haSel=HAS.length-1;
 function addY2(d,y){if(!d||!y)return'';const t=new Date(d+'T00:00:00');if(isNaN(t))return'';t.setFullYear(t.getFullYear()+ +y);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}
 function flatP2(h){const lim=addY2(h.buy,5);return lim&&today()<=lim?'26,000円（購入から5年以内）':'52,000円（購入から5年を経過）'}
@@ -182,7 +187,7 @@ function render(){document.querySelectorAll('nav button').forEach(b=>b.classList
   ${inp('loss.domeL','耳せん（左）')}${inp('loss.domeR','耳せん（右）')}</div>
   <p class="note">サイン欄は印刷後に手書きでご記入ください。</p></div>`}
  $('#secs').innerHTML=h;bind();draw();updateReqWarn();renderReqHist()}
-function bind(){document.querySelectorAll('[data-b]').forEach(el=>{el.oninput=()=>{setP(el.dataset.b,el.value);save();draw();updateReqWarn()}});
+function bind(){document.querySelectorAll('[data-b]').forEach(el=>{el.oninput=()=>{setP(el.dataset.b,el.value);if(el.dataset.b.startsWith('common.'))saveShopToShared(el.dataset.b.slice(7));save();draw();updateReqWarn()}});
  document.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>{const[path,id,single]=b.dataset.chip.split('|');
   if(path==='repair.shopConfirm'){V.repair.shopConfirm=!V.repair.shopConfirm}
   else if(path==='repair.telConsult'){V.repair.telConsult=!V.repair.telConsult}
@@ -260,13 +265,13 @@ const ix=cu.reqs.findIndex(x=>String(x.id)===String(rec.id));if(ix>=0)cu.reqs[ix
 try{localStorage.setItem('njhc',JSON.stringify(db))}catch(e){alert('保存できませんでした（端末の容量不足の可能性があります）');return false}
 RID=rec.id;return true}
 if($('#dbSave'))$('#dbSave').onclick=()=>{save();if(dbSaveReq())alert('保存しました：この顧客の依頼書の履歴に登録しました。')};
-$('#clr').onclick=()=>{if(!confirm('入力内容をクリアしますか？'))return;V={form:V.form,common:defCommon(),repair:defRepair(),loss:defLoss(),haSel:HAS.length-1,ear:'B'};for(const k of['shop','staff','tel','fax','cust'])if(P.get(k))V.common[k]=P.get(k);if(CUST&&!V.common.cust)V.common.cust=CUST.name||'';if(HAS.length&&V.haSel>=0)applyHa();save();render()};
+$('#clr').onclick=()=>{if(!confirm('入力内容をクリアしますか？'))return;V={form:V.form,common:defCommon(),repair:defRepair(),loss:defLoss(),haSel:HAS.length-1,ear:'B'};for(const k of['shop','staff','tel','fax','cust'])if(P.get(k))V.common[k]=P.get(k);if(CUST&&!V.common.cust)V.common.cust=CUST.name||'';fillShopFromShared();if(HAS.length&&V.haSel>=0)applyHa();save();render()};
 if($('#toCust'))$('#toCust').onclick=()=>{save();if(CID){if(!dbSaveReq())return;try{localStorage.setItem('njh_open_cust',JSON.stringify({id:CID,tab:'r'}))}catch(e){}}location.href='../../customer.html'};
 $('#pr').onclick=async()=>{if(!confirmReq())return;try{const b=await build();const u=URL.createObjectURL(b);window.open(u,'_blank');recordReqHist()}catch(e){alert('印刷用PDFを作成できませんでした')}};
 let RESTORED=false;
 if(RID){try{const D2=JSON.parse(localStorage.getItem('njhc')||'null');const cu=D2&&CID?(D2.cs||[]).find(x=>String(x.id)===String(CID)):null;const rec=cu&&(cu.reqs||[]).find(x=>String(x.id)===String(RID));if(rec&&rec.data){Object.assign(V,rec.data);RESTORED=true}}catch(e){}}
 if(HAS.length&&V.haSel>=0&&!RESTORED)applyHa();
-normKinds();render();
+fillShopFromShared();normKinds();render();
 </script>
 <button id="toTop" type="button" aria-label="一番上に戻る" style="display:none;position:fixed;right:14px;bottom:96px;z-index:90;width:56px;height:56px;border-radius:50%;background:#0a4630;color:#fff;border:2px solid #fff;font-size:25px;font-weight:700;box-shadow:0 6px 16px rgba(0,0,0,.35);cursor:pointer;padding:0">↑</button>
 <script>
