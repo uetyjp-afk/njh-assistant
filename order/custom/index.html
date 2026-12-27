@@ -461,6 +461,19 @@ function build(){snapSoon();
   // 装用耳
   u.appendChild(el("h2",0,"装用耳"));
   u.appendChild(row("装用耳",chips(["両耳","右耳のみ","左耳のみ"],()=>({B:0,R:1,L:2}[V.ears]),x=>{V.ears=["B","R","L"][x];build()},i=>{const c=cur.osEar&&cur.osEar[["B","R","L"][i]];return c?[c[0],c[1]]:null})));
+  if(V.ears==="B"&&cur.f.some(f=>f.e)){
+    const cb=el("button",{type:"button",className:"sub",id:"copyRL"},"左耳も右耳と同じにする（全項目コピー）");
+    cb.style.cssText="width:100%;padding:12px 14px;font-size:15px;font-weight:700;margin:8px 0";
+    cb.onclick=()=>{
+      const src=cur.f.filter(f=>f.e&&V[f.k+"R"]!=null);
+      if(!src.length){alert("右耳の選択がまだありません");return}
+      const over=src.filter(f=>V[f.k+"L"]!=null&&V[f.k+"L"]!==V[f.k+"R"]);
+      if(over.length&&!confirm("左耳に入力済みの項目（"+over.map(f=>f.l).join("・")+"）を、右耳と同じ内容で上書きしますか？"))return;
+      src.forEach(f=>{V[f.k+"L"]=V[f.k+"R"]});
+      save();build();draw();
+    };
+    u.appendChild(cb);
+  }
 
   cur.f.forEach(f=>{
     const t=f.t;
