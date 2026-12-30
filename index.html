@@ -3480,5 +3480,44 @@ function cFname() {
 <script>
 (function(){var b=document.getElementById('toTop');if(!b)return;function upd(){b.style.display=window.scrollY>500?'block':'none'}window.addEventListener('scroll',upd,{passive:true});b.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});upd()})();
 </script>
+
+<script>
+// 資料リンクの形式ラベル（PDF / Excel）— URLの拡張子で判定してリンク末尾に付ける
+(function(){
+  function fmtOf(href){
+    var path;
+    try{ path = new URL(href, location.href).pathname; }catch(e){ path = String(href||''); }
+    path = path.toLowerCase();
+    if(/\.pdf$/.test(path)) return 'PDF';
+    if(/\.(xlsx|xlsm|xls)$/.test(path)) return 'Excel';
+    return null;
+  }
+  function decorate(a){
+    if(!a || a.dataset.fmtLabel) return;
+    var fmt = fmtOf(a.getAttribute('href') || a.href);
+    if(!fmt) return;
+    a.dataset.fmtLabel = fmt;
+    if(/PDF|Excel/i.test(a.textContent || '')) return; // 既に形式が書いてあるリンクは重ねない
+    var s = document.createElement('span');
+    s.className = 'njh-fmt-label njh-fmt-' + fmt.toLowerCase();
+    s.textContent = fmt;
+    s.setAttribute('aria-label', fmt + 'ファイル');
+    s.style.cssText = 'display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;'
+      + 'font-size:10px;font-weight:700;line-height:1.6;vertical-align:middle;white-space:nowrap;'
+      + (fmt === 'PDF' ? 'background:#fdecea;color:#b3261e;' : 'background:#e6f4ea;color:#137333;');
+    a.appendChild(s);
+  }
+  function scan(root){
+    if(!root) return;
+    if(root.tagName === 'A') decorate(root);
+    if(root.querySelectorAll) root.querySelectorAll('a[href]').forEach(decorate);
+  }
+  if(document.readyState !== 'loading') scan(document);
+  else document.addEventListener('DOMContentLoaded', function(){ scan(document); });
+  new MutationObserver(function(ms){
+    ms.forEach(function(m){ m.addedNodes.forEach(function(n){ if(n.nodeType === 1) scan(n); }); });
+  }).observe(document.documentElement, {childList:true, subtree:true});
+})();
+</script>
 </body>
 </html>
