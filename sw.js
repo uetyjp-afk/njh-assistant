@@ -1,5 +1,5 @@
 // Service Worker for NJHチャットボット注文書
-const CACHE_NAME = 'njh-ed2-v90';
+const CACHE_NAME = 'njh-ed2-v91';
 const CACHE_PREFIX = 'njh-ed2-';
 const ASSETS = [
   './',
